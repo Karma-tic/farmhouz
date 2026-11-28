@@ -9,7 +9,23 @@ import type { Booking } from "@/lib/booking/types";
 /**
  * Email notifications via Resend (optional). Without RESEND_API_KEY they are logged.
  * WhatsApp updates are sent by you from the admin panel (one tap, prefilled).
+ * Optional instant phone alerts via a free Telegram bot: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID.
  */
+async function ping(text: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), disable_web_page_preview: true }),
+    });
+    if (!res.ok) console.error("[notify] telegram error", res.status, await res.text().catch(() => ""));
+  } catch (e) {
+    console.error("[notify] telegram failed", e);
+  }
+}
 async function send(to: string | null | undefined, subject: string, text: string) {
   const key = process.env.RESEND_API_KEY;
   if (!to) return;
@@ -48,7 +64,8 @@ async function summary(b: Booking) {
 export async function notifyAdmin(b: Booking, what: "new" | "payment" | "switch", origin: string) {
   const subject =
     what === "new" ? `New request ${displayCode(b.code)} · ${(await getFarm(b.farmSlug))?.name}` : what === "payment" ? `Payment submitted ${displayCode(b.code)} · UTR ${b.paymentUtr}` : `Guest switched ${displayCode(b.code)}`;
-  await send(adminEmail(), subject, `${await summary(b)}\n\nOpen in admin: ${origin}/admin/bookings/${b.id}`);
+  const text = `${await summary(b)}\n\nOpen in admin: ${origin}/admin/bookings/${b.id}`;
+  await Promise.all([send(adminEmail(), subject, text), ping(`${subject}\n\n${text}`)]);
 }
 
 export async function notifyGuest(b: Booking, origin: string) {
@@ -68,5 +85,5 @@ export async function notifyGuest(b: Booking, origin: string) {
 
 /** Short heads-up to the admin inbox (owner applications, waitlist sign-ups). */
 export async function notifyAdminNote(subject: string, text: string) {
-  await send(adminEmail(), subject, text);
+  await Promise.all([send(adminEmail(), subject, text), ping(`${subject}\n\n${text}`)]);
 }
