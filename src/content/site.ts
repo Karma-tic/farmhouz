@@ -104,7 +104,7 @@ export const site = {
       bestFor: "Families and friends who want one slow day",
       timing: "9:00 AM – 6:00 PM",
       inclusions: ["Pool, lawn & orchard", "Indoor games", "Kitchen access"],
-      priceFrom: null, // shown as "from ₹—"; or set your lowest price across farmhouses
+      priceFrom: 3999, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "day",
       pricing: "flat",
       image: photos.poolAerial,
@@ -115,7 +115,7 @@ export const site = {
       bestFor: "Couples and small groups escaping for a night",
       timing: "Check-in 12 PM · Check-out 11 AM",
       inclusions: ["4 bedrooms", "Bonfire night", "Breakfast on request"],
-      priceFrom: null, // shown as "from ₹—"; or set your lowest price across farmhouses
+      priceFrom: 5999, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "night",
       pricing: "per-night",
       image: photos.stars,
@@ -126,7 +126,7 @@ export const site = {
       bestFor: "Two full nights to actually switch off",
       timing: "Friday or Saturday check-in · 2 nights",
       inclusions: ["Whole property", "Two bonfire nights", "Cook on request"],
-      priceFrom: null, // shown as "from ₹—"; or set your lowest price across farmhouses
+      priceFrom: 5499, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "night",
       pricing: "per-night",
       image: photos.farmhousePalms,
@@ -137,7 +137,7 @@ export const site = {
       bestFor: "Birthdays, haldi & mehendi, small weddings",
       timing: "Day or overnight · up to 150 guests",
       inclusions: ["Lawn & party hall", "Decorator access", "Power backup"],
-      priceFrom: null, // shown as "from ₹—"; or set your lowest price across farmhouses
+      priceFrom: 11999, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "event",
       pricing: "flat",
       image: photos.stringLights,
@@ -148,7 +148,7 @@ export const site = {
       bestFor: "Pre-wedding, fashion and brand shoots",
       timing: "Golden-hour slots available",
       inclusions: ["All locations", "Changing room", "Power points"],
-      priceFrom: null, // shown as "from ₹—"; or set your lowest price across farmhouses
+      priceFrom: 2499, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "shoot",
       pricing: "flat",
       image: photos.couple,
@@ -159,7 +159,7 @@ export const site = {
       bestFor: "Teams who think better outdoors",
       timing: "Day or overnight · up to 60 people",
       inclusions: ["Wi-Fi & projector", "Lawn sessions", "Meals arranged"],
-      priceFrom: null, // shown as "from ₹—"; or set your lowest price across farmhouses
+      priceFrom: 7999, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "day",
       pricing: "flat",
       image: photos.team,
