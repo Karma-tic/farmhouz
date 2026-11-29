@@ -1,17 +1,20 @@
 "use client";
 
-import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, ImagePlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, fieldBase } from "@/components/enquiry/EnquiryForm";
 import { cities } from "@/content/cities";
 import { slugify } from "@/lib/farms/schema";
+import { listingPhoto } from "@/lib/listings/photos";
 import { LISTING_STATUSES, type ListingData } from "@/lib/listings/schema";
+import { uploadPhoto } from "./photo-upload";
 import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
 import { adminFetch, useAdminData } from "./useAdmin";
 
-type Row = ListingData & { requests: number; ownerRequests: number; updatedAt: string };
+type Row = ListingData & { requests: number; ownerRequests: number; removalRequests: number; updatedAt: string };
 const AREAS = cities.flatMap((c) => c.areas.map((a) => ({ ...a, city: c.slug })));
 const areaName = (s: string) => AREAS.find((a) => a.slug === s)?.name ?? s;
 
@@ -27,6 +30,7 @@ const blank = (): ListingData => ({
   pool: null,
   overnight: null,
   events: null,
+  photo: null,
   status: "unclaimed",
   published: true,
   partnerSlug: "",
@@ -58,9 +62,10 @@ export function DirectoryAdmin() {
     }
   };
   const quick = (r: Row, patch: Partial<ListingData>) => {
-    const { requests: _r, ownerRequests: _o, updatedAt: _u, ...l } = r;
+    const { requests: _r, ownerRequests: _o, removalRequests: _x, updatedAt: _u, ...l } = r;
     void _r;
     void _o;
+    void _x;
     void _u;
     return save({ ...l, ...patch }, l.slug);
   };
@@ -110,6 +115,7 @@ export function DirectoryAdmin() {
                     {r.name}{" "}
                     <span className={cn("ml-1 rounded-full px-2 py-0.5 text-xs", r.status === "partnered" ? "bg-sage text-cream" : r.status === "removed" ? "bg-terra/15 text-terra" : "bg-ink/5 text-muted")}>{r.status}</span>
                     {!r.published && r.status !== "removed" && <span className="ml-1 rounded-full bg-ink/5 px-2 py-0.5 text-xs text-muted">hidden</span>}
+                    {r.photo && <span className="ml-1 rounded-full bg-sage/15 px-2 py-0.5 text-xs text-sage">own photo</span>}
                   </p>
                   <p className="text-sm text-muted">
                     {areaName(r.area)}
@@ -117,6 +123,9 @@ export function DirectoryAdmin() {
                     {r.ownerRequests > 0 && ` · ${r.ownerRequests} owner message${r.ownerRequests === 1 ? "" : "s"}`}
                     {r.private.contactPhone && ` · ${r.private.contactPhone}`}
                   </p>
+                  {r.removalRequests > 0 && !hidden && (
+                    <p className="mt-1 text-sm font-medium text-terra">Removal requested — call to check it&apos;s really the owner (see Owner leads), then press Hide.</p>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {!hidden && (
@@ -126,7 +135,14 @@ export function DirectoryAdmin() {
                       </a>
                     </Button>
                   )}
-                  <Button size="sm" variant="outline" className="text-ink" onClick={() => setEdit({ l: { ...r }, prev: r.slug })}>
+                  <Button size="sm" variant="outline" className="text-ink" onClick={() => {
+                      const { requests: _r, ownerRequests: _o, removalRequests: _x, updatedAt: _u, ...l } = r;
+                      void _r;
+                      void _o;
+                      void _x;
+                      void _u;
+                      setEdit({ l, prev: r.slug });
+                    }}>
                     <Pencil /> Edit
                   </Button>
                   {hidden ? (
@@ -225,6 +241,7 @@ function Editor({ initial, prev, busy, onCancel, onSave }: { initial: ListingDat
       <Field label="Facts (one per line, as listed publicly)" id="d-facts" className="md:col-span-2">
         <textarea id="d-facts" rows={3} className={cn(fieldBase, "min-h-24 py-3")} value={l.facts.join("\n")} onChange={(e) => set({ facts: lines(e.target.value).slice(0, 8) })} />
       </Field>
+      <PhotoField l={l} onChange={(photo) => set({ photo })} />
       <Field label="Status" id="d-status">
         <select id="d-status" className={fieldBase} value={l.status} onChange={(e) => set({ status: e.target.value as ListingData["status"] })}>
           {LISTING_STATUSES.map((s) => (
@@ -261,5 +278,60 @@ function Editor({ initial, prev, busy, onCancel, onSave }: { initial: ListingDat
         </Button>
       </div>
     </form>
+  );
+}
+
+function PhotoField({ l, onChange }: { l: ListingData; onChange: (photo: ListingData["photo"]) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const shown = listingPhoto(l);
+  return (
+    <div className="flex flex-col gap-3 md:col-span-2">
+      <p className="eyebrow text-muted">Photo</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="relative aspect-[16/10] w-48 overflow-hidden rounded-2xl bg-line">
+          <Image src={shown.src} alt="" fill sizes="12rem" className="object-cover" />
+        </div>
+        <div className="flex max-w-[44ch] flex-col gap-2 text-sm">
+          <p className="text-muted">
+            {shown.representative
+              ? "Showing a stock photo labelled “Representative photo”. Upload the farm’s own photo only if the owner gave it to you or you took it yourself."
+              : "Showing the farm’s own photo (no label)."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-4 font-medium hover:border-sage">
+              {busy ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" strokeWidth={1.5} />}
+              {busy ? "Uploading…" : shown.representative ? "Upload owner's photo" : "Replace photo"}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={busy}
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  setBusy(true);
+                  setErr("");
+                  try {
+                    onChange({ src: await uploadPhoto(f), alt: l.name });
+                  } catch (x) {
+                    setErr(x instanceof Error ? x.message : "Upload failed");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            </label>
+            {!shown.representative && (
+              <Button type="button" size="sm" variant="outline" className="text-ink" onClick={() => onChange(null)}>
+                Use stock photo instead
+              </Button>
+            )}
+          </div>
+          {err && <p className="text-terra">{err}</p>}
+        </div>
+      </div>
+    </div>
   );
 }

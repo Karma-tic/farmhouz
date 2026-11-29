@@ -12,7 +12,7 @@ export const LISTINGS_TAG = "listings";
 export type ListingPrivate = ListingData["private"];
 /** What the public site sees: never contact details or sources. */
 export type Listing = Omit<ListingData, "private" | "published">;
-export type AdminListing = ListingData & { requests: number; ownerRequests: number; updatedAt: string };
+export type AdminListing = ListingData & { requests: number; ownerRequests: number; removalRequests: number; updatedAt: string };
 
 type Row = Record<string, unknown>;
 const pub = (r: Row): Listing => {
@@ -29,6 +29,7 @@ const pub = (r: Row): Listing => {
     pool: d.pool ?? null,
     overnight: d.overnight ?? null,
     events: d.events ?? null,
+    photo: d.photo ?? null,
     status: (r.status as ListingStatus) ?? "unclaimed",
     partnerSlug: (r.partner_slug as string) ?? "",
   };
@@ -72,7 +73,8 @@ export async function listAllListings(): Promise<AdminListing[]> {
   const rows = await sql`
     select l.*,
       (select count(*) from waitlist w where w.listing = l.slug)::int as requests,
-      (select count(*) from owner_leads o where o.listing = l.slug)::int as owner_requests
+      (select count(*) from owner_leads o where o.listing = l.slug)::int as owner_requests,
+      (select count(*) from owner_leads o where o.listing = l.slug and o.kind = 'remove' and o.status = 'new')::int as removal_requests
     from listings l order by l.sort, l.created_at`;
   return rows.map((r) => ({
     ...pub(r),
@@ -80,6 +82,7 @@ export async function listAllListings(): Promise<AdminListing[]> {
     private: { contactName: "", contactPhone: "", contactNote: "", sources: [], notes: "", ...((r.private ?? {}) as Partial<ListingPrivate>) },
     requests: Number(r.requests),
     ownerRequests: Number(r.owner_requests),
+    removalRequests: Number(r.removal_requests),
     updatedAt: new Date(r.updated_at as string).toISOString(),
   }));
 }
@@ -125,13 +128,9 @@ export async function createAvailabilityRequest(a: AvailabilityInput) {
 
 const KIND_LABEL = { claim: "Claim listing", correct: "Correct listing", remove: "Remove listing" } as const;
 
-/** Stores the owner's request; a removal hides the listing straight away. */
+/** Stores the owner's request. Removal is not automatic: the admin confirms it's really the owner, then hides the listing. */
 export async function createOwnerRequest(o: OwnerRequestInput, farmName: string) {
   const sql = await db();
-  await sql.begin(async (tx) => {
-    await tx`insert into owner_leads (name, phone, farm_name, notes, source, listing, kind)
-             values (${o.name}, ${o.phone}, ${farmName}, ${[KIND_LABEL[o.kind], o.message].filter(Boolean).join(": ")}, ${"Directory listing"}, ${o.listing}, ${o.kind})`;
-    if (o.kind === "remove") await tx`update listings set published = false, status = 'removed', updated_at = now() where slug = ${o.listing}`;
-  });
-  if (o.kind === "remove") revalidateTag(LISTINGS_TAG, "max");
+  await sql`insert into owner_leads (name, phone, farm_name, notes, source, listing, kind)
+            values (${o.name}, ${o.phone}, ${farmName}, ${[KIND_LABEL[o.kind], o.message].filter(Boolean).join(": ")}, ${"Directory listing"}, ${o.listing}, ${o.kind})`;
 }

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const KINDS = [
   { id: "claim", label: "List it with Farmhouze (free)", done: "Thank you! We'll call you to set it up — listing is free." },
   { id: "correct", label: "Correct something on this page", done: "Thanks — we'll fix it and may call you to check." },
-  { id: "remove", label: "Remove this page", done: "Done — this page has been removed from Farmhouze. It can take a minute to disappear everywhere." },
+  { id: "remove", label: "Remove this page", done: "Thanks — we'll call you to confirm you're the owner and remove the page within 24 hours." },
 ] as const;
 
 /** For the owner: claim, correct or remove a directory listing. */
@@ -84,7 +84,7 @@ export function OwnerRequestForm({ listing }: { listing: string }) {
         </p>
       )}
       <Button type="submit" variant={kind === "remove" ? "outline" : "primary"} className={cn("justify-self-start", kind === "remove" && "text-ink")} disabled={isSubmitting}>
-        {isSubmitting && <Loader2 className="animate-spin" />} {kind === "remove" ? "Remove this page" : kind === "correct" ? "Send correction" : "Yes, list it free"}
+        {isSubmitting && <Loader2 className="animate-spin" />} {kind === "remove" ? "Request removal" : kind === "correct" ? "Send correction" : "Yes, list it free"}
       </Button>
     </form>
   );

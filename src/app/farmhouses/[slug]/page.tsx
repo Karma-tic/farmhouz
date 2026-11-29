@@ -1,13 +1,15 @@
 import { ArrowLeft, Car, Check, HelpCircle, Info, MapPin } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AvailabilityForm } from "@/components/listings/AvailabilityForm";
-import { ListingCard, ListingMotif, StatusBadge } from "@/components/listings/ListingCard";
+import { ListingCard, RepresentativeTag, StatusBadge } from "@/components/listings/ListingCard";
 import { OwnerRequestForm } from "@/components/listings/OwnerRequestForm";
 import { Footer } from "@/components/sections/Footer";
 import { getArea } from "@/content/cities";
 import { site } from "@/content/site";
+import { listingPhoto } from "@/lib/listings/photos";
 import { getListing, getListings } from "@/lib/listings/server";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
@@ -39,6 +41,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
   const nearby = (await getListings()).filter((o) => o.slug !== l.slug && o.area === l.area).slice(0, 3);
   const facts = [yesNo(l.pool, "Swimming pool", "No pool listed"), yesNo(l.overnight, "Overnight stays", "Day use only"), l.events ? "Hosts parties and events" : null, l.guests, ...l.facts].filter(Boolean) as string[];
   const unclaimed = l.status !== "partnered";
+  const photo = listingPhoto(l);
 
   return (
     <>
@@ -48,9 +51,15 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
         </Link>
 
         <header data-daylight="0.25" className="mb-10 overflow-hidden rounded-[28px] border border-line bg-card">
-          <div className="relative h-36 bg-sage/15 text-sage md:h-44">
-            <ListingMotif seed={l.slug} />
-          </div>
+          <figure className="relative m-0">
+            <div className="relative aspect-[16/9] max-h-[440px] w-full overflow-hidden bg-line md:aspect-[21/9]">
+              <Image src={photo.src} alt={photo.representative ? `Representative photo: ${photo.alt}` : photo.alt} fill preload sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" />
+              {photo.representative && <RepresentativeTag className="absolute bottom-3 right-3" />}
+            </div>
+            {photo.representative && (
+              <figcaption className="border-b border-line px-6 py-2.5 text-xs text-muted md:px-10">Representative photo, not this farmhouse. We&apos;ll add its real photos once the owner shares them.</figcaption>
+            )}
+          </figure>
           <div className="flex flex-col gap-4 p-6 md:p-10">
             <StatusBadge status={l.status} className="self-start" />
             <h1 className="display display-lg max-w-[20ch]">{l.name}</h1>
@@ -100,7 +109,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
                 Ask us — we&apos;ll find out from the owner.
               </p>
             )}
-            <p className="mt-5 text-sm text-muted">Prices and photos come once the owner shares them with us. The exact location is shared after booking.</p>
+            <p className="mt-5 text-sm text-muted">Prices and real photos come once the owner shares them with us. The exact location is shared after booking.</p>
           </section>
 
           <section id="request" aria-labelledby="ask" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-[28px] border border-line bg-card p-6 shadow-lift md:p-8">
@@ -129,7 +138,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
           <h2 id="owner" className="display display-md mb-2">
             Is this your farmhouse?
           </h2>
-          <p className="mb-6 max-w-[60ch] text-muted">List it with Farmhouze for free and we&apos;ll send you guests, correct something here, or have this page removed. Removal is immediate.</p>
+          <p className="mb-6 max-w-[60ch] text-muted">List it with Farmhouze for free and we&apos;ll send you guests, correct something here, or ask us to remove this page. We remove pages within 24 hours of confirming you&apos;re the owner.</p>
           <OwnerRequestForm listing={l.slug} />
         </section>
       </main>

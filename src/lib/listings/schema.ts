@@ -45,6 +45,14 @@ export const listingSchema = z.object({
   pool: z.boolean().nullable().default(null),
   overnight: z.boolean().nullable().default(null),
   events: z.boolean().nullable().default(null),
+  /** the owner's own photo (shared with permission, or taken on our visit); null shows a labelled representative photo */
+  photo: z
+    .object({
+      src: z.string().trim().max(600).refine((s) => s.startsWith("https://") || s.startsWith("/"), "Upload a photo"),
+      alt: z.string().trim().max(200).default(""),
+    })
+    .nullable()
+    .default(null),
   status: z.enum(LISTING_STATUSES).default("unclaimed"),
   published: z.boolean().default(true),
   partnerSlug: text(60).default(""),

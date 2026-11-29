@@ -86,7 +86,7 @@ export default async function Directory() {
         <aside data-daylight="0.6" className="mt-4 flex flex-col gap-4 rounded-[28px] border border-line bg-card p-6 md:flex-row md:items-center md:justify-between md:p-10">
           <div>
             <p className="display display-md">Own one of these farmhouses?</p>
-            <p className="mt-2 max-w-[56ch] text-muted">List it with us for free, correct its details, or have it removed — use the form at the bottom of its page. Not here yet? Add it yourself.</p>
+            <p className="mt-2 max-w-[56ch] text-muted">List it with us for free, correct its details, or ask us to remove it — use the form at the bottom of its page. Not here yet? Add it yourself.</p>
           </div>
           <Button asChild variant="outline" className="shrink-0 self-start text-ink md:self-auto">
             <Link href="/list-your-farmhouse?ref=directory">

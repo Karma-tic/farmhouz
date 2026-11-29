@@ -1,42 +1,22 @@
 import { ArrowUpRight, Car, Moon, PartyPopper, Users, Waves } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { getArea } from "@/content/cities";
+import { listingPhoto } from "@/lib/listings/photos";
 import type { Listing } from "@/lib/listings/server";
 import { cn } from "@/lib/utils";
-
-const TINTS = ["bg-sage/15 text-sage", "bg-wheat/25 text-ink", "bg-terra/12 text-terra"];
-
-/** Simple hills-and-trees motif, so listings without photos still read as a place. */
-export function ListingMotif({ seed, className }: { seed: string; className?: string }) {
-  const n = [...seed].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const h1 = 58 + (n % 14);
-  const h2 = 66 + ((n >> 2) % 12);
-  const tx = 40 + (n % 220);
-  return (
-    <svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true" className={cn("h-full w-full", className)}>
-      <path d={`M0 ${h1} C 70 ${h1 - 26}, 140 ${h1 - 6}, 200 ${h1 - 18} S 300 ${h1 - 30}, 320 ${h1 - 14} V120 H0 Z`} fill="currentColor" opacity="0.18" />
-      <path d={`M0 ${h2 + 10} C 90 ${h2 - 8}, 170 ${h2 + 14}, 250 ${h2} S 310 ${h2 - 6}, 320 ${h2 + 2} V120 H0 Z`} fill="currentColor" opacity="0.28" />
-      {[0, 1, 2].map((i) => {
-        const x = (tx + i * 26) % 300;
-        const y = h2 + 4 - i * 3;
-        return (
-          <g key={i} fill="currentColor" opacity="0.5">
-            <circle cx={x} cy={y - 14} r={9 - i} />
-            <rect x={x - 1.2} y={y - 6} width="2.4" height="10" />
-          </g>
-        );
-      })}
-      <circle cx={260 - (n % 120)} cy={26} r="9" fill="currentColor" opacity="0.25" />
-    </svg>
-  );
-}
 
 export function StatusBadge({ status, className }: { status: Listing["status"]; className?: string }) {
   return status === "partnered" ? (
     <span className={cn("inline-flex items-center rounded-full bg-sage px-3 py-1 text-xs font-medium text-cream", className)}>Partnered with Farmhouze</span>
   ) : (
-    <span className={cn("inline-flex items-center rounded-full border border-line bg-cream px-3 py-1 text-xs font-medium text-muted", className)}>Not yet partnered</span>
+    <span className={cn("inline-flex items-center rounded-full border border-line bg-cream px-3 py-1 text-xs font-medium text-ink", className)}>Not yet partnered</span>
   );
+}
+
+/** Small label on stock photos so nobody mistakes them for the listed farmhouse. */
+export function RepresentativeTag({ className }: { className?: string }) {
+  return <span className={cn("inline-flex items-center rounded-full bg-ink/70 px-2.5 py-1 text-[0.7rem] font-medium text-cream backdrop-blur-sm", className)}>Representative photo</span>;
 }
 
 export function listingChips(l: Pick<Listing, "pool" | "overnight" | "events" | "guests">) {
@@ -48,17 +28,25 @@ export function listingChips(l: Pick<Listing, "pool" | "overnight" | "events" | 
   ].filter(Boolean) as { icon: typeof Waves; label: string }[];
 }
 
-export function ListingCard({ listing, index = 0 }: { listing: Listing; index?: number }) {
+export function ListingCard({ listing }: { listing: Listing; index?: number }) {
   const area = getArea(listing.city, listing.area);
   const chips = listingChips(listing);
+  const photo = listingPhoto(listing);
   return (
     <Link
       href={`/farmhouses/${listing.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-card shadow-soft transition-[box-shadow,border-color] duration-[var(--dur-ui)] hover:border-sage hover:shadow-lift"
     >
-      <div className={cn("relative h-28", TINTS[index % TINTS.length])}>
-        <ListingMotif seed={listing.slug} />
-        <StatusBadge status={listing.status} className="absolute left-4 top-4" />
+      <div className="relative aspect-[16/10] overflow-hidden bg-line">
+        <Image
+          src={photo.src}
+          alt={photo.representative ? `Representative photo: ${photo.alt}` : photo.alt}
+          fill
+          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+          className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+        />
+        <StatusBadge status={listing.status} className="absolute left-3 top-3" />
+        {photo.representative && <RepresentativeTag className="absolute bottom-3 right-3" />}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div>
