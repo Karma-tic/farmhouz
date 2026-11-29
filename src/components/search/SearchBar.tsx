@@ -1,6 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
+import { defaultCity } from "@/content/cities";
 import { CalendarDays, Minus, Plus, Search, Sparkles, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Popover } from "radix-ui";
@@ -39,7 +40,7 @@ export function SearchBar({
   value,
   onChange,
   tone = "light",
-  city = "bhopal",
+  city = defaultCity,
   className,
 }: {
   value?: SearchValue;

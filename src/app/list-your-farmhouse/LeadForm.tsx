@@ -3,10 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2 } from "lucide-react";
 import { useId, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Field, fieldBase } from "@/components/enquiry/EnquiryForm";
 import { Button } from "@/components/ui/button";
-import { getCity } from "@/content/cities";
+import { defaultCity, getCity, liveCities, multiCity } from "@/content/cities";
 import { leadSchema, SOURCES, type LeadInput } from "@/lib/booking/schema";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +18,10 @@ export function LeadForm() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
-  } = useForm<LeadInput>({ resolver: zodResolver(leadSchema), mode: "onTouched", defaultValues: { name: "", phone: "", farmName: "", area: "", photosLink: "", notes: "", source: "", company: "" } });
+  } = useForm<LeadInput>({ resolver: zodResolver(leadSchema), mode: "onTouched", defaultValues: { name: "", phone: "", farmName: "", area: "", photosLink: "", notes: "", source: "", city: defaultCity, company: "" } });
+  const city = useWatch({ control, name: "city" }) || defaultCity;
 
   if (done)
     return (
@@ -53,10 +55,21 @@ export function LeadForm() {
       <Field label="Farmhouse name" id={id("f")} error={errors.farmName?.message} className="col-span-2 sm:col-span-1">
         <input id={id("f")} className={fieldBase} aria-invalid={!!errors.farmName} {...register("farmName")} />
       </Field>
+      {multiCity && (
+        <Field label="City" id={id("c")} className="col-span-2 sm:col-span-1">
+          <select id={id("c")} className={fieldBase} {...register("city")}>
+            {liveCities.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field label="Area" id={id("a")} className="col-span-2 sm:col-span-1">
-        <input id={id("a")} className={fieldBase} list={id("areas")} placeholder="Kerwa, Kolar Road…" {...register("area")} />
+        <input id={id("a")} className={fieldBase} list={id("areas")} placeholder={getCity(city)?.areas.slice(0, 2).map((a) => a.name).join(", ").concat("…")} {...register("area")} />
         <datalist id={id("areas")}>
-          {getCity("bhopal")?.areas.map((a) => (
+          {getCity(city)?.areas.map((a) => (
             <option key={a.slug} value={a.name} />
           ))}
         </datalist>

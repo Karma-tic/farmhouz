@@ -3,12 +3,13 @@ import Link from "next/link";
 import { WaitlistForm } from "@/components/enquiry/WaitlistForm";
 import { FarmCard } from "@/components/farm/FarmCard";
 import { Button } from "@/components/ui/button";
-import { GUIDE_BASE, getGuide } from "@/content/guides";
+import { defaultCity, getCity } from "@/content/cities";
+import { getGuide, guideBase } from "@/content/guides";
 import { site } from "@/content/site";
 import type { Faq, Farmhouse } from "@/content/types";
 
 /** "Book" block on a guide page: real listings once launched, the early-access form before. */
-export function GuideBooking({ farms, occasion, title }: { farms: Farmhouse[]; occasion?: string; title: string }) {
+export function GuideBooking({ farms, occasion, title, city = defaultCity }: { farms: Farmhouse[]; occasion?: string; title: string; city?: string }) {
   if (site.launched && farms.length)
     return (
       <section data-daylight="0.62" aria-labelledby="g-farms" className="mb-16">
@@ -21,7 +22,7 @@ export function GuideBooking({ farms, occasion, title }: { farms: Farmhouse[]; o
           ))}
         </div>
         <Button asChild variant="outline" className="mt-8 text-ink">
-          <Link href="/bhopal">
+          <Link href={`/${city}`}>
             See all farmhouses on a map <ArrowRight />
           </Link>
         </Button>
@@ -31,7 +32,7 @@ export function GuideBooking({ farms, occasion, title }: { farms: Farmhouse[]; o
     <section data-daylight="0.62" aria-labelledby="g-early" className="mb-16 overflow-hidden rounded-[28px] border border-line bg-card shadow-lift">
       <div className="grid lg:grid-cols-[1.3fr_1fr]">
         <div className="p-6 md:p-10">
-          <p className="eyebrow mb-2 text-sage">Launching soon in Bhopal</p>
+          <p className="eyebrow mb-2 text-sage">Launching soon in {getCity(city)?.name}</p>
           <h2 id="g-early" className="display display-md mb-3">
             Get first pick of dates
           </h2>
@@ -94,8 +95,8 @@ export function GuideFaqs({ faqs }: { faqs: Faq[] }) {
   );
 }
 
-export function GuideRelated({ slugs }: { slugs: string[] }) {
-  const items = slugs.map(getGuide).filter((g) => g != null);
+export function GuideRelated({ slugs, city = defaultCity }: { slugs: string[]; city?: string }) {
+  const items = slugs.map((s) => getGuide(city, s)).filter((g) => g != null);
   if (!items.length) return null;
   return (
     <nav aria-labelledby="g-rel" className="mb-8">
@@ -105,7 +106,7 @@ export function GuideRelated({ slugs }: { slugs: string[] }) {
       <ul className="flex flex-wrap gap-2">
         {items.map((g) => (
           <li key={g.slug}>
-            <Link href={`${GUIDE_BASE}/${g.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm hover:border-sage">
+            <Link href={`${guideBase(city)}/${g.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm hover:border-sage">
               {g.kind === "area" ? `Farmhouses in ${g.h1[0].replace(/^Farmhouses in /, "").replace(/,$/, "")}` : g.h1.join(" ")}
             </Link>
           </li>

@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { getArea } from "@/content/cities";
 import { fromPrice } from "@/content/farmhouses";
 import { formatPrice, site } from "@/content/site";
-import { farmsIn } from "@/lib/farms/server";
+import { getFarms } from "@/lib/farms/server";
 import { Spaces, type WalkItem } from "./Spaces";
+import { liveCityNames } from "@/content/cities";
 
 /** Homepage: the pinned walk-through, one handpicked farmhouse per step. */
 export async function FarmWalk() {
-  const farms = await farmsIn("bhopal");
+  const farms = await getFarms();
   if (!site.launched || !farms.length) return <OwnersWalk />;
   const items: WalkItem[] = farms.map((f) => {
     const p = fromPrice(f);
@@ -33,7 +34,7 @@ export async function FarmWalk() {
           Walk the farms, <span className="italic-soft text-terra">one at a time.</span>
         </>
       }
-      intro={`${items.length} handpicked farmhouses around Bhopal, each visited before it's listed. Pick one — we check it's free with the owner.`}
+      intro={`${items.length} handpicked farmhouses around ${liveCityNames}, each visited before it's listed. Pick one — we check it's free with the owner.`}
       action={
         <Button asChild variant="outline" className="self-start text-ink md:self-end">
           <Link href="/bhopal">
@@ -58,7 +59,7 @@ function OwnersWalk() {
           Own a farmhouse? <span className="italic-soft text-terra">Let it earn.</span>
         </>
       }
-      intro="We're signing Bhopal's best farmhouses now. You host; we find the guests, answer every call and collect the advance."
+      intro={`We're signing ${liveCityNames}'s best farmhouses now. You host; we find the guests, answer every call and collect the advance.`}
       action={
         <Button asChild className="self-start md:self-end">
           <Link href="/list-your-farmhouse">

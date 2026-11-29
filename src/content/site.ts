@@ -5,6 +5,7 @@
  */
 import { photos } from "./photos";
 import type { Faq, GalleryCategory, GalleryPhoto, Media, OccasionId, Package, PackageId, Review } from "./types";
+import { liveCityNames } from "./cities";
 
 export type { Faq, GalleryCategory, GalleryPhoto, Media, Phase, Review } from "./types";
 
@@ -21,10 +22,10 @@ export type Occasion = {
 
 export const site = {
   name: "Farmhouze",
-  tagline: "Bhopal's best farmhouses, checked and booked for you.",
+  tagline: `${liveCityNames}'s best farmhouses, checked and booked for you.`,
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://farmhouze.in",
   description:
-    "Handpicked farmhouses around Bhopal for day outs, weekend stays, birthdays, haldi & mehendi, small weddings, shoots and offsites. Tell us your dates — we check with the owner and confirm within 2 hours.",
+    `Handpicked farmhouses around ${liveCityNames} for day outs, weekend stays, birthdays, haldi & mehendi, small weddings, shoots and offsites. Tell us your dates — we check with the owner and confirm within 2 hours.`,
 
   /** Shows a "Preview · sample listings" note while listings are still samples */
   previewMode: true,
@@ -37,7 +38,7 @@ export const site = {
   launched: process.env.NEXT_PUBLIC_LAUNCHED === "true",
 
   prelaunch: {
-    heroLine: "Bhopal · launching soon · every farmhouse visited before it's listed",
+    heroLine: `${liveCityNames} · launching soon · every farmhouse visited before it's listed`,
     numbers: [
       { value: 6, suffix: "", label: "areas, from Kerwa to Raisen Road" },
       { value: 100, suffix: "%", label: "of farmhouses visited before they're listed" },
@@ -83,7 +84,7 @@ export const site = {
   },
 
   numbers: [
-    { value: 8, suffix: "", label: "handpicked farmhouses around Bhopal" },
+    { value: 8, suffix: "", label: `handpicked farmhouses around ${liveCityNames}` },
     { value: 6, suffix: "", label: "areas, from Kerwa to Raisen Road" },
     { value: 2, suffix: " hrs", label: "to hear back on availability" },
     { value: 0, suffix: "", label: "booking fees for you" },
@@ -236,7 +237,7 @@ export const site = {
     { group: "Payments", q: "Do you charge a booking fee?", a: "No. The price you're quoted is the price of the farmhouse. We're paid by the owner." },
     { group: "Payments", q: "Is the advance refundable?", a: "Yes, fully, if you cancel 15+ days before check-in; 50% between 7 and 14 days. See the full cancellation policy." },
     { group: "At the farm", q: "Are the farmhouses verified?", a: "We visit every farmhouse before listing it and check the photos, capacity, power backup and pool." },
-    { group: "At the farm", q: "Can we bring our own food, decorators or DJ?", a: "Almost always, yes. Each farmhouse page lists its rules. Outdoor music stops at 10 PM across Bhopal." },
+    { group: "At the farm", q: "Can we bring our own food, decorators or DJ?", a: `Almost always, yes. Each farmhouse page lists its rules. Outdoor music stops at 10 PM across ${liveCityNames}.` },
     { group: "At the farm", q: "When do I get the exact address?", a: "With your booking pass, as soon as your advance is confirmed. Until then we show the area and drive time." },
   ] satisfies Faq[],
 
@@ -301,4 +302,4 @@ export function whatsappLink(text: string, to: string = site.contact.whatsapp) {
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 }
 
-export const defaultWhatsappText = "Hi Farmhouze! I'm looking for a farmhouse in Bhopal. Dates: __ · Guests: __ · Occasion: __";
+export const defaultWhatsappText = `Hi Farmhouze! I'm looking for a farmhouse in ${liveCityNames}. Dates: __ · Guests: __ · Occasion: __`;

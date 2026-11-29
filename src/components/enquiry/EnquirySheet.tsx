@@ -13,6 +13,7 @@ import { useFarms } from "@/lib/farms/client";
 import { site } from "@/content/site";
 import type { Package } from "@/content/types";
 import { useEnquiry } from "./EnquiryContext";
+import { liveCityNames } from "@/content/cities";
 
 const WaitlistForm = dynamic(() => import("./WaitlistForm").then((m) => m.WaitlistForm), {
   ssr: false,
@@ -60,7 +61,7 @@ export function EnquirySheet() {
                   </motion.div>
                   <div aria-hidden="true" className="scrim-bottom absolute inset-0" />
                   <div className="theme-night absolute inset-x-0 bottom-0 p-6">
-                    <p className="eyebrow mb-2 text-moon/90">{!site.launched ? "Launching soon in Bhopal" : farm ? `${farm.name}${pkg ? ` · ${pkg.timing}` : ""}` : "Request to book"}</p>
+                    <p className="eyebrow mb-2 text-moon/90">{!site.launched ? `Launching soon in ${liveCityNames}` : farm ? `${farm.name}${pkg ? ` · ${pkg.timing}` : ""}` : "Request to book"}</p>
                     <Dialog.Title className="display text-[2.4rem] leading-none text-moon">{!site.launched ? "Get early access" : (prefill.occasion ?? pkg?.name ?? (farm ? "Request to book" : "Find your farmhouse"))}</Dialog.Title>
                   </div>
                   <Dialog.Close asChild>

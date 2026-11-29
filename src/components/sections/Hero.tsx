@@ -11,6 +11,7 @@ import { defaultWhatsappText, site, whatsappLink } from "@/content/site";
 import { mq } from "@/lib/motion/gsap";
 import { usePinTimeline } from "@/lib/motion/usePinTimeline";
 import { useMagnetic } from "@/lib/motion/useMagnetic";
+import { liveCities, liveCityNames, multiCity } from "@/content/cities";
 
 const { frames, path, hdPath } = site.hero.sequence;
 const frameSrc = (i: number, base: string = path) => `${base}/${String(i + 1).padStart(4, "0")}.webp`;
@@ -193,7 +194,7 @@ export function Hero() {
         <div className="container-x">
           <p style={{ "--i": 3 } as React.CSSProperties} className="hero-fade eyebrow mb-5 flex items-center gap-2 text-moon/90">
             <MapPin className="size-4" strokeWidth={1.5} aria-hidden="true" />
-            {site.launched ? `Bhopal · ${published.length} handpicked farmhouses · availability checked for you` : site.prelaunch.heroLine}
+            {site.launched ? `${liveCityNames} · ${published.length} handpicked farmhouses · availability checked for you` : site.prelaunch.heroLine}
           </p>
           <h1 id="hero-title" className="display display-xl max-w-[14ch] text-moon">
             {site.hero.headline.map((l, i) => (
@@ -222,6 +223,16 @@ export function Hero() {
               )}
             </Button>
           </div>
+          {multiCity && (
+            <nav aria-label="Choose your city" className="hero-fade mt-6 flex flex-wrap items-center gap-2" style={{ "--i": 6 } as React.CSSProperties}>
+              <span className="eyebrow mr-1 text-moon/80">Pick your city</span>
+              {liveCities.map((c) => (
+                <Link key={c.slug} href={`/${c.slug}/farmhouses`} className="inline-flex min-h-10 items-center rounded-full border border-moon/40 px-4 text-sm text-moon hover:border-moon hover:bg-moon/10">
+                  {c.name}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
     </section>

@@ -16,6 +16,7 @@ import { site } from "@/content/site";
 import { FarmsProvider } from "@/lib/farms/client";
 import { getFarms } from "@/lib/farms/server";
 import "./globals.css";
+import { liveCityNames } from "@/content/cities";
 
 /*
  * Fonts are self-hosted (Fraunces, Karla, JetBrains Mono from Google Fonts via
@@ -58,7 +59,7 @@ const jetbrains = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Farmhouses in Bhopal for stays, parties & weddings`,
+    default: `${site.name} — Farmhouses in ${liveCityNames} for stays, parties & weddings`,
     template: `%s · ${site.name}`,
   },
   description: site.description,

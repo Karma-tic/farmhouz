@@ -1,7 +1,7 @@
 import { ArrowUpRight, Car, Moon, PartyPopper, Users, Waves } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { getArea } from "@/content/cities";
+import { getArea, getCity } from "@/content/cities";
 import { listingPhoto } from "@/lib/listings/photos";
 import type { Listing } from "@/lib/listings/server";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,7 @@ export function listingChips(l: Pick<Listing, "pool" | "overnight" | "events" | 
 
 export function ListingCard({ listing }: { listing: Listing; index?: number }) {
   const area = getArea(listing.city, listing.area);
+  const centre = getCity(listing.city)?.centre.name;
   const chips = listingChips(listing);
   const photo = listingPhoto(listing);
   return (
@@ -53,7 +54,7 @@ export function ListingCard({ listing }: { listing: Listing; index?: number }) {
           <p className="display text-[1.45rem] leading-tight">{listing.name}</p>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
             <Car className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-            {[listing.locality || area?.name, area && `${area.driveTime} from New Market`].filter(Boolean).join(" · ")}
+            {[listing.locality || area?.name, area && `${area.driveTime} from ${centre}`].filter(Boolean).join(" · ")}
           </p>
         </div>
         {chips.length > 0 && (

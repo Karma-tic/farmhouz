@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/ui/reveal";
 import { site } from "@/content/site";
 import { usePrefersReducedMotion } from "@/lib/motion/useReducedMotion";
+import { defaultCity, getCity } from "@/content/cities";
 
 /** One odometer digit: a 0–9 strip that rolls into place with a motion blur. */
 function Digit({ d, go, delay }: { d: number; go: boolean; delay: number }) {
@@ -74,7 +75,7 @@ export function Numbers() {
       <div className="container-x">
         <Reveal className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <h2 id="numbers-title" className="display display-md max-w-[18ch]">
-            Your farm is <span className="italic-soft text-terra">30 minutes</span> from New Market.
+            Your farm is <span className="italic-soft text-terra">30 minutes</span> from {getCity(defaultCity)?.centre.name}.
           </h2>
           <p className="eyebrow text-muted">Escape in numbers · 07:30 AM</p>
         </Reveal>

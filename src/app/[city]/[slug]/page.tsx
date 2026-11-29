@@ -10,7 +10,7 @@ import { Footer } from "@/components/sections/Footer";
 import { Location } from "@/components/sections/Location";
 import { Packages } from "@/components/sections/Packages";
 import { Spaces } from "@/components/sections/Spaces";
-import { getArea, getCity } from "@/content/cities";
+import { defaultCity, getArea, getCity } from "@/content/cities";
 import { site } from "@/content/site";
 import { getFarm, getFarms } from "@/lib/farms/server";
 import { farmJsonLd, JsonLd } from "@/lib/seo";
@@ -18,7 +18,7 @@ import { farmJsonLd, JsonLd } from "@/lib/seo";
 export async function generateStaticParams() {
   const farms = await getFarms();
   // Cache Components needs at least one entry; "_" resolves to a 404
-  return farms.length ? farms.map((f) => ({ city: f.city, slug: f.slug })) : [{ city: "bhopal", slug: "_" }];
+  return farms.length ? farms.map((f) => ({ city: f.city, slug: f.slug })) : [{ city: defaultCity, slug: "_" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[city]/[slug]">): Promise<Metadata> {

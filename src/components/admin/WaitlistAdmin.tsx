@@ -4,11 +4,12 @@ import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldBase } from "@/components/enquiry/EnquiryForm";
 import { waNumber } from "@/lib/booking/messages";
+import { getCity, multiCity } from "@/content/cities";
 import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
 import { adminFetch, useAdminData } from "./useAdmin";
 
-type Person = { id: string; createdAt: string; name: string; phone: string; occasion: string | null; when: string | null; guests: number | null; notes: string | null; source: string | null; ref: string | null; listing: string | null; listingName: string | null; status: string };
+type Person = { id: string; createdAt: string; name: string; phone: string; occasion: string | null; when: string | null; guests: number | null; notes: string | null; source: string | null; ref: string | null; listing: string | null; listingName: string | null; city: string | null; status: string };
 const STATUSES = ["new", "contacted", "booked", "not-interested"];
 
 /** Pre-launch guest waitlist: people to WhatsApp the day bookings open. */
@@ -60,6 +61,7 @@ export function WaitlistAdmin() {
                   — call the owner (number in Directory)
                 </p>
               )}
+              {multiCity && p.city && <p className="eyebrow mb-2 text-sage">{getCity(p.city)?.name ?? p.city}</p>}
               {p.notes && <p className="mb-3 text-sm text-muted">{p.notes}</p>}
               {(p.source || p.ref) && <p className="eyebrow mb-3 text-sage">Heard via {[p.source, p.ref && `link: ${p.ref}`].filter(Boolean).join(" · ")}</p>}
               <Button asChild size="sm" variant="sage">

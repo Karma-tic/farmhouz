@@ -7,6 +7,7 @@ import { LazyMount } from "@/components/ui/lazy-mount";
 import { Reveal, SectionHeading } from "@/components/ui/reveal";
 import { site } from "@/content/site";
 import type { Farmhouse } from "@/content/types";
+import { liveCityNames } from "@/content/cities";
 
 const BookingPanel = dynamic(() => import("@/components/enquiry/BookingPanel"), {
   ssr: false,
@@ -67,7 +68,7 @@ function EarlyAccess() {
                 Be first to <span className="italic-soft text-terra">book</span>.
               </>
             }
-            intro="We're visiting and signing Bhopal's best farmhouses right now. Tell us what you're planning — you'll hear from us on WhatsApp the day bookings open, with first pick of dates."
+            intro={`We're visiting and signing ${liveCityNames}'s best farmhouses right now. Tell us what you're planning — you'll hear from us on WhatsApp the day bookings open, with first pick of dates.`}
           />
         </div>
         <Reveal className="grid overflow-hidden rounded-[28px] border border-line bg-card shadow-lift lg:grid-cols-[1.4fr_1fr]">

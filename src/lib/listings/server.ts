@@ -122,8 +122,9 @@ export async function deleteListing(slug: string) {
 /* ----------------------------------------------------------------- public */
 export async function createAvailabilityRequest(a: AvailabilityInput) {
   const sql = await db();
-  await sql`insert into waitlist (name, phone, occasion, when_text, guests, notes, source, ref, listing)
-            values (${a.name}, ${a.phone}, ${a.occasion || null}, ${a.when}, ${a.guests ?? null}, ${a.notes || null}, ${a.source || null}, ${a.ref || null}, ${a.listing})`;
+  await sql`insert into waitlist (name, phone, occasion, when_text, guests, notes, source, ref, listing, city)
+            values (${a.name}, ${a.phone}, ${a.occasion || null}, ${a.when}, ${a.guests ?? null}, ${a.notes || null}, ${a.source || null}, ${a.ref || null}, ${a.listing},
+                    (select data->>'city' from listings where slug = ${a.listing}))`;
 }
 
 const KIND_LABEL = { claim: "Claim listing", correct: "Correct listing", remove: "Remove listing" } as const;
@@ -131,6 +132,7 @@ const KIND_LABEL = { claim: "Claim listing", correct: "Correct listing", remove:
 /** Stores the owner's request. Removal is not automatic: the admin confirms it's really the owner, then hides the listing. */
 export async function createOwnerRequest(o: OwnerRequestInput, farmName: string) {
   const sql = await db();
-  await sql`insert into owner_leads (name, phone, farm_name, notes, source, listing, kind)
-            values (${o.name}, ${o.phone}, ${farmName}, ${[KIND_LABEL[o.kind], o.message].filter(Boolean).join(": ")}, ${"Directory listing"}, ${o.listing}, ${o.kind})`;
+  await sql`insert into owner_leads (name, phone, farm_name, notes, source, listing, kind, city)
+            values (${o.name}, ${o.phone}, ${farmName}, ${[KIND_LABEL[o.kind], o.message].filter(Boolean).join(": ")}, ${"Directory listing"}, ${o.listing}, ${o.kind},
+                    (select data->>'city' from listings where slug = ${o.listing}))`;
 }

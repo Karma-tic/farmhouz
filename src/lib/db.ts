@@ -138,6 +138,8 @@ create table if not exists listings (
 alter table waitlist add column if not exists listing text;
 alter table owner_leads add column if not exists listing text;
 alter table owner_leads add column if not exists kind text;
+alter table waitlist add column if not exists city text;
+alter table owner_leads add column if not exists city text;
 `;
 
 /** Returns the SQL client, creating tables on the first call of each server instance. */

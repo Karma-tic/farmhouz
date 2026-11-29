@@ -2,6 +2,20 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Guide pages live at /farmhouse-in-<city>/… for every city in src/content/cities.ts.
+  async rewrites() {
+    return [
+      { source: "/farmhouse-in-:city", destination: "/guides/:city" },
+      { source: "/farmhouse-in-:city/:topic", destination: "/guides/:city/:topic" },
+    ];
+  },
+  // The internal /guides/… path always points visitors and search engines to the public address.
+  async redirects() {
+    return [
+      { source: "/guides/:city", destination: "/farmhouse-in-:city", permanent: true },
+      { source: "/guides/:city/:topic", destination: "/farmhouse-in-:city/:topic", permanent: true },
+    ];
+  },
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],

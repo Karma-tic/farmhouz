@@ -8,6 +8,7 @@ import { Field, fieldBase } from "@/components/enquiry/EnquiryForm";
 import { Button } from "@/components/ui/button";
 import { packagesFor } from "@/content/farmhouses";
 import { useFarms } from "@/lib/farms/client";
+import { defaultCity } from "@/content/cities";
 import type { Farmhouse } from "@/content/types";
 import type { OwnerInfo } from "@/lib/farms/types";
 import { formatPrice, site } from "@/content/site";
@@ -414,7 +415,7 @@ function UnavailableForm({ d, busy, act, label = "Tell the guest it's not availa
       <fieldset>
         <legend className="eyebrow mb-2 text-muted">…or similar farmhouses free on their dates</legend>
         <div className="flex flex-wrap gap-2">
-          {farmhousesIn("bhopal")
+          {farmhousesIn(getFarmhouse(b.farmSlug)?.city ?? defaultCity)
             .filter((f) => f.slug !== b.farmSlug)
             .map((f) => {
               const on = farms.includes(f.slug);

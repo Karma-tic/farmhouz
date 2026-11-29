@@ -7,7 +7,7 @@ import { AvailabilityForm } from "@/components/listings/AvailabilityForm";
 import { ListingCard, RepresentativeTag, StatusBadge } from "@/components/listings/ListingCard";
 import { OwnerRequestForm } from "@/components/listings/OwnerRequestForm";
 import { Footer } from "@/components/sections/Footer";
-import { getArea } from "@/content/cities";
+import { getArea, getCity, multiCity } from "@/content/cities";
 import { site } from "@/content/site";
 import { listingPhoto } from "@/lib/listings/photos";
 import { getListing, getListings } from "@/lib/listings/server";
@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: PageProps<"/farmhouses/[slug]
   const l = await getListing((await params).slug);
   if (!l) return { robots: { index: false } };
   const area = getArea(l.city, l.area);
-  const t = `${l.name}, ${area?.name ?? "Bhopal"} — farmhouse near Bhopal`;
+  const cityName = getCity(l.city)?.name ?? "";
+  const t = `${l.name}, ${area?.name ?? cityName} — farmhouse near ${cityName}`;
   const d =
     l.status === "partnered"
-      ? `${l.name} in ${area?.name ?? "Bhopal"}, partnered with Farmhouze. Send a free request and we'll confirm your date with the owner.`
-      : `${l.name} in ${area?.name ?? "Bhopal"}. Not yet partnered with Farmhouze — send a free request and we'll check your date with the owner.`;
+      ? `${l.name} in ${area?.name ?? cityName}, partnered with Farmhouze. Send a free request and we'll confirm your date with the owner.`
+      : `${l.name} in ${area?.name ?? cityName}. Not yet partnered with Farmhouze — send a free request and we'll check your date with the owner.`;
   return { title: { absolute: `${t} · ${site.name}` }, description: d, alternates: { canonical: `/farmhouses/${l.slug}` }, openGraph: { title: t, description: d, url: `/farmhouses/${l.slug}` } };
 }
 
@@ -38,6 +39,8 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
   const l = await getListing(slug);
   if (!l) notFound();
   const area = getArea(l.city, l.area);
+  const city = getCity(l.city);
+  const dirHref = multiCity ? `/${l.city}/farmhouses` : "/farmhouses";
   const nearby = (await getListings()).filter((o) => o.slug !== l.slug && o.area === l.area).slice(0, 3);
   const facts = [yesNo(l.pool, "Swimming pool", "No pool listed"), yesNo(l.overnight, "Overnight stays", "Day use only"), l.events ? "Hosts parties and events" : null, l.guests, ...l.facts].filter(Boolean) as string[];
   const unclaimed = l.status !== "partnered";
@@ -46,7 +49,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
   return (
     <>
       <main id="main" className="container-x max-w-5xl pb-16 pt-[calc(var(--header-h)+2rem)]">
-        <Link href={`/farmhouses#${l.area}`} className="eyebrow mb-6 inline-flex min-h-11 items-center gap-2 text-muted hover:text-ink">
+        <Link href={`${dirHref}#${l.area}`} className="eyebrow mb-6 inline-flex min-h-11 items-center gap-2 text-muted hover:text-ink">
           <ArrowLeft className="size-4" strokeWidth={1.5} aria-hidden="true" /> All farmhouses{area ? ` in ${area.name}` : ""}
         </Link>
 
@@ -66,12 +69,12 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                {[l.locality, area?.name, "Bhopal"].filter(Boolean).join(", ")}
+                {[l.locality, area?.name, city?.name].filter(Boolean).join(", ")}
               </span>
               {area && (
                 <span className="inline-flex items-center gap-1.5">
                   <Car className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                  about {area.driveTime} from New Market
+                  about {area.driveTime} from {city?.centre.name}
                 </span>
               )}
             </p>
@@ -83,7 +86,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
           <div role="note" data-daylight="0.32" className="mb-10 flex gap-3 rounded-[var(--radius-card)] border border-wheat/60 bg-wheat/10 p-5">
             <Info className="mt-0.5 size-5 shrink-0 text-ink" strokeWidth={1.5} aria-hidden="true" />
             <p className="text-sm">
-              <span className="font-medium">This farmhouse hasn&apos;t signed up with Farmhouze yet.</span> We list it so you can find farmhouses around Bhopal in one place. Send a request and we&apos;ll contact the owner for you — we can&apos;t promise they&apos;ll say yes, and there&apos;s nothing to pay unless they confirm and you decide to book.
+              <span className="font-medium">This farmhouse hasn&apos;t signed up with Farmhouze yet.</span> We list it so you can find farmhouses around {city?.name} in one place. Send a request and we&apos;ll contact the owner for you — we can&apos;t promise they&apos;ll say yes, and there&apos;s nothing to pay unless they confirm and you decide to book.
             </p>
           </div>
         )}
@@ -143,7 +146,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
         </section>
       </main>
       <Footer />
-      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Farmhouses around Bhopal", path: "/farmhouses" }, { name: l.name, path: `/farmhouses/${l.slug}` }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: `Farmhouses around ${city?.name}`, path: dirHref }, { name: l.name, path: `/farmhouses/${l.slug}` }])} />
     </>
   );
 }

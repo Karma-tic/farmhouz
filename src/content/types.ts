@@ -103,6 +103,8 @@ export type City = {
   /** city centre used for the map and distances */
   centre: { name: string; lat: number; lng: number };
   areas: Area[];
+  /** map frame for the stylised area map; worked out from the areas when left out */
+  mapBounds?: { minLat: number; maxLat: number; minLng: number; maxLng: number };
 };
 
 export type Farmhouse = {

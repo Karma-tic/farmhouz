@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { getCity } from "@/content/cities";
+import { defaultCity, getCity, mapBoundsFor } from "@/content/cities";
+import type { City } from "@/content/types";
 import type { Farmhouse } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 const W = 700;
 const H = 460;
-const BOUNDS = { minLat: 23.11, maxLat: 23.31, minLng: 77.27, maxLng: 77.56 };
-export const project = (lat: number, lng: number) => ({
-  x: ((lng - BOUNDS.minLng) / (BOUNDS.maxLng - BOUNDS.minLng)) * W,
-  y: H - ((lat - BOUNDS.minLat) / (BOUNDS.maxLat - BOUNDS.minLat)) * H,
-});
+/** Lat/lng → map coordinates inside a city's map frame. */
+export const projectFor = (c: City) => {
+  const b = mapBoundsFor(c);
+  return (lat: number, lng: number) => ({
+    x: ((lng - b.minLng) / (b.maxLng - b.minLng)) * W,
+    y: H - ((lat - b.minLat) / (b.maxLat - b.minLat)) * H,
+  });
+};
 
 /**
  * Stylised (not-to-scale) map of the city: lakes, the centre, area labels and
@@ -19,7 +23,7 @@ export const project = (lat: number, lng: number) => ({
  * after booking.
  */
 export function AreaMap({
-  city = "bhopal",
+  city = defaultCity,
   farms = [],
   activeSlug,
   onHover,
@@ -39,6 +43,7 @@ export function AreaMap({
 }) {
   const c = getCity(city);
   if (!c) return null;
+  const project = projectFor(c);
   const centre = project(c.centre.lat, c.centre.lng);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={cn("h-auto w-full", className)} role="img" aria-label={`Map of farmhouse areas around ${c.name} (approximate, not to scale)`}>
@@ -52,12 +57,14 @@ export function AreaMap({
         </radialGradient>
       </defs>
       <rect width={W} height={H} fill="url(#map-grid)" />
-      {/* Upper Lake, Lower Lake, Kerwa reservoir — stylised */}
+      {/* Upper Lake, Lower Lake, Kerwa reservoir — stylised (Bhopal only) */}
+      {c.slug === "bhopal" && (
       <g fill="color-mix(in oklab, #7FB3C4 55%, var(--card))" opacity=".9">
         <path d={`M${project(23.255, 77.315).x} ${project(23.255, 77.315).y} C ${project(23.275, 77.33).x} ${project(23.275, 77.33).y}, ${project(23.262, 77.37).x} ${project(23.262, 77.37).y}, ${project(23.252, 77.392).x} ${project(23.252, 77.392).y} C ${project(23.238, 77.38).x} ${project(23.238, 77.38).y}, ${project(23.232, 77.35).x} ${project(23.232, 77.35).y}, ${project(23.255, 77.315).x} ${project(23.255, 77.315).y}Z`} />
         <ellipse cx={project(23.25, 77.408).x} cy={project(23.25, 77.408).y} rx="14" ry="8" />
         <ellipse cx={project(23.178, 77.33).x} cy={project(23.178, 77.33).y} rx="18" ry="10" transform={`rotate(-20 ${project(23.178, 77.33).x} ${project(23.178, 77.33).y})`} />
       </g>
+      )}
       {/* roads out of the city, very abstract */}
       <g stroke="var(--muted)" strokeOpacity=".28" strokeWidth="2.5" fill="none" strokeLinecap="round">
         {c.areas.map((a) => {

@@ -2,6 +2,7 @@ import { getArea, getCity } from "@/content/cities";
 import { fromPrice } from "@/content/farmhouses";
 import { site } from "@/content/site";
 import type { Faq, Farmhouse } from "@/content/types";
+import { liveCities } from "@/content/cities";
 
 export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
@@ -17,7 +18,7 @@ export function orgJsonLd() {
     telephone: site.contact.phone,
     email: site.contact.email,
     sameAs: [site.contact.instagram],
-    areaServed: { "@type": "City", name: "Bhopal" },
+    areaServed: liveCities.map((c) => ({ "@type": "City", name: c.name })),
   };
 }
 

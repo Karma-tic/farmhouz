@@ -4,9 +4,9 @@ import { Lock } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import Link from "next/link";
 import { useRef } from "react";
-import { project } from "@/components/farm/AreaMap";
+import { projectFor } from "@/components/farm/AreaMap";
 import { Reveal, SectionHeading } from "@/components/ui/reveal";
-import { getArea, getCity } from "@/content/cities";
+import { defaultCity, getArea, getCity } from "@/content/cities";
 import { useFarms } from "@/lib/farms/client";
 import { site } from "@/content/site";
 import type { Area, Farmhouse } from "@/content/types";
@@ -19,8 +19,7 @@ function road(from: { x: number; y: number }, to: { x: number; y: number }, i: n
   return `M${from.x.toFixed(1)} ${from.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
 }
 
-function Route({ d, area, draw, pin, reduce, delay, label }: { d: string; area: Area; draw: MotionValue<number>; pin: MotionValue<number>; reduce: boolean | null; delay: number; label?: boolean }) {
-  const p = project(area.lat, area.lng);
+function Route({ d, area, at: p, draw, pin, reduce, delay, label }: { d: string; area: Area; at: { x: number; y: number }; draw: MotionValue<number>; pin: MotionValue<number>; reduce: boolean | null; delay: number; label?: boolean }) {
   const len = useTransform(draw, (v) => Math.min(1, Math.max(0, (v - delay) / (1 - delay))));
   const show = useTransform(pin, (v) => Math.min(1, Math.max(0, (v - delay) / (1 - delay))));
   return (
@@ -54,7 +53,8 @@ export function Location({ farm }: { farm?: Farmhouse }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "center 45%"] });
   const draw = useTransform(scrollYProgress, [0, 1], [0, 1]);
   const pin = useTransform(scrollYProgress, [0.5, 1], [0, 1]);
-  const city = getCity(farm?.city ?? "bhopal")!;
+  const city = getCity(farm?.city ?? defaultCity)!;
+  const project = projectFor(city);
   const centre = project(city.centre.lat, city.centre.lng);
   const area = farm ? getArea(farm.city, farm.area) : undefined;
   const areas = area ? [area] : city.areas;
@@ -115,7 +115,7 @@ export function Location({ farm }: { farm?: Farmhouse }) {
                     );
                   return (
                     <li key={a.slug}>
-                      <Link href={`/bhopal?area=${a.slug}`} className="group flex min-h-12 items-center justify-between gap-4 py-3">
+                      <Link href={`/${city.slug}?area=${a.slug}`} className="group flex min-h-12 items-center justify-between gap-4 py-3">
                         <span className="group-hover:text-wheat">{a.name}</span>
                         <span className="eyebrow text-night-muted">
                           {a.kmFromCentre} km · {a.driveTime} · {n} farm{n === 1 ? "" : "s"}
@@ -148,14 +148,16 @@ export function Location({ farm }: { farm?: Farmhouse }) {
               <rect x="60" y="330" width="140" height="80" rx="10" />
               <rect x="40" y="40" width="110" height="70" rx="10" />
             </g>
-            {/* Upper Lake */}
+            {/* Upper Lake (Bhopal only) */}
+            {city.slug === "bhopal" && (
             <path
               d={`M${project(23.255, 77.315).x} ${project(23.255, 77.315).y} C ${project(23.275, 77.33).x} ${project(23.275, 77.33).y}, ${project(23.262, 77.37).x} ${project(23.262, 77.37).y}, ${project(23.252, 77.392).x} ${project(23.252, 77.392).y} C ${project(23.238, 77.38).x} ${project(23.238, 77.38).y}, ${project(23.232, 77.35).x} ${project(23.232, 77.35).y}, ${project(23.255, 77.315).x} ${project(23.255, 77.315).y}Z`}
               fill="var(--night-muted)"
               opacity=".18"
             />
+            )}
             {areas.map((a, i) => (
-              <Route key={a.slug} d={road(centre, project(a.lat, a.lng), i)} area={a} draw={draw} pin={pin} reduce={reduce} delay={farm ? 0 : i * 0.08} label={!!farm} />
+              <Route key={a.slug} d={road(centre, project(a.lat, a.lng), i)} area={a} at={project(a.lat, a.lng)} draw={draw} pin={pin} reduce={reduce} delay={farm ? 0 : i * 0.08} label={!!farm} />
             ))}
             <g>
               <circle cx={centre.x} cy={centre.y} r="9" fill="var(--moon)" />

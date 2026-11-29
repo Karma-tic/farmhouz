@@ -1,10 +1,14 @@
 import "server-only";
+import { cities, defaultCity } from "@/content/cities";
 import { randomInt } from "node:crypto";
 import { farmsIn, getFarm, getOwner } from "@/lib/farms/server";
 import { db } from "@/lib/db";
 import { freeWindows, occupiedDays, todayIST } from "./dates";
 import type { LeadInput, RequestData, WaitlistInput } from "./schema";
 import type { Booking, BookingEvent, BookingStatus, DateRange, PublicBooking } from "./types";
+
+/** A known city slug, or the default city. */
+const cityOrDefault = (c?: string) => (c && cities.some((x) => x.slug === c) ? c : defaultCity);
 
 /* ------------------------------------------------------------------ helpers */
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -145,7 +149,7 @@ export async function blockedDays(farmSlug: string): Promise<string[]> {
   return rows.map((r) => day(r.day) as string);
 }
 
-export async function blockedByFarm(city = "bhopal"): Promise<Record<string, string[]>> {
+export async function blockedByFarm(city = defaultCity): Promise<Record<string, string[]>> {
   const sql = await db();
   const slugs = (await farmsIn(city)).map((f) => f.slug);
   if (!slugs.length) return {};
@@ -240,8 +244,8 @@ export async function publicView(b: Booking): Promise<PublicBooking> {
 /* ------------------------------------------------------------- owner leads */
 export async function createLead(l: LeadInput) {
   const sql = await db();
-  await sql`insert into owner_leads (name, phone, farm_name, area, guests, has_pool, photos_link, notes, source, ref)
-            values (${l.name}, ${l.phone}, ${l.farmName}, ${l.area || null}, ${l.guests ?? null}, ${l.hasPool ?? null}, ${l.photosLink || null}, ${l.notes || null}, ${l.source || null}, ${l.ref || null})`;
+  await sql`insert into owner_leads (name, phone, farm_name, area, guests, has_pool, photos_link, notes, source, ref, city)
+            values (${l.name}, ${l.phone}, ${l.farmName}, ${l.area || null}, ${l.guests ?? null}, ${l.hasPool ?? null}, ${l.photosLink || null}, ${l.notes || null}, ${l.source || null}, ${l.ref || null}, ${cityOrDefault(l.city)})`;
 }
 
 export async function listLeads() {
@@ -263,6 +267,7 @@ export async function listLeads() {
     listing: (r.listing as string) ?? null,
     listingName: (r.listing_name as string) ?? null,
     kind: (r.kind as string) ?? null,
+    city: (r.city as string) ?? null,
     status: String(r.status),
   }));
 }
@@ -275,8 +280,8 @@ export async function setLeadStatus(id: string, status: string) {
 /* --------------------------------------------------------- guest waitlist */
 export async function createWaitlist(w: WaitlistInput) {
   const sql = await db();
-  await sql`insert into waitlist (name, phone, occasion, when_text, guests, notes, source, ref)
-            values (${w.name}, ${w.phone}, ${w.occasion || null}, ${w.when || null}, ${w.guests ?? null}, ${w.notes || null}, ${w.source || null}, ${w.ref || null})`;
+  await sql`insert into waitlist (name, phone, occasion, when_text, guests, notes, source, ref, city)
+            values (${w.name}, ${w.phone}, ${w.occasion || null}, ${w.when || null}, ${w.guests ?? null}, ${w.notes || null}, ${w.source || null}, ${w.ref || null}, ${cityOrDefault(w.city)})`;
 }
 
 export async function listWaitlist() {
@@ -295,6 +300,7 @@ export async function listWaitlist() {
     ref: (r.ref as string) ?? null,
     listing: (r.listing as string) ?? null,
     listingName: (r.listing_name as string) ?? null,
+    city: (r.city as string) ?? null,
     status: String(r.status),
   }));
 }

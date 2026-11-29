@@ -84,6 +84,8 @@ export const leadSchema = z.object({
   notes: optionalText(1000),
   source: optionalText(40),
   ref: optionalText(60),
+  /** city slug; empty means the default city */
+  city: optionalText(40),
   company: z.string().max(0).optional().or(z.literal("")),
 });
 export type LeadInput = z.input<typeof leadSchema>;
@@ -97,6 +99,8 @@ export const waitlistSchema = z.object({
   notes: optionalText(600),
   source: optionalText(40),
   ref: optionalText(60),
+  /** city slug; empty means the default city */
+  city: optionalText(40),
   company: z.string().max(0).optional().or(z.literal("")),
 });
 export type WaitlistInput = z.input<typeof waitlistSchema>;

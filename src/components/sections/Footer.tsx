@@ -6,6 +6,8 @@ import { cities } from "@/content/cities";
 import { photoCredits } from "@/content/photos";
 import { site, whatsappLink, defaultWhatsappText } from "@/content/site";
 import { AmbientSound } from "./AmbientSound";
+import { defaultCity, liveCities, liveCityNames } from "@/content/cities";
+import { guideBase } from "@/content/guides";
 
 function InstagramIcon() {
   return (
@@ -76,11 +78,11 @@ export function Footer() {
               <h2 className="eyebrow mb-4 text-wheat">Explore</h2>
               <ul className="flex flex-col gap-2">
                 {[
-                  { href: "/farmhouses", label: "Browse farmhouses around Bhopal" },
-                  { href: "/farmhouse-in-bhopal", label: "Farmhouses in Bhopal" },
-                  { href: "/farmhouse-in-bhopal/birthday-party", label: "Birthday party farmhouses" },
-                  { href: "/farmhouse-in-bhopal/day-out", label: "One-day picnic farmhouses" },
-                  { href: "/farmhouse-in-bhopal/pre-wedding-shoot", label: "Pre-wedding shoot locations" },
+                  { href: "/farmhouses", label: `Browse farmhouses around ${liveCityNames}` },
+                  ...liveCities.map((c) => ({ href: guideBase(c.slug), label: `Farmhouses in ${c.name}` })),
+                  { href: `${guideBase(defaultCity)}/birthday-party`, label: "Birthday party farmhouses" },
+                  { href: `${guideBase(defaultCity)}/day-out`, label: "One-day picnic farmhouses" },
+                  { href: `${guideBase(defaultCity)}/pre-wedding-shoot`, label: "Pre-wedding shoot locations" },
                   { href: "/#how", label: "How booking works" },
                   { href: "/list-your-farmhouse", label: "List your farmhouse" },
                   { href: "/policies", label: "Booking terms & cancellations" },

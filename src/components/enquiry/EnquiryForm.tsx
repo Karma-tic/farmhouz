@@ -11,6 +11,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { packagesFor } from "@/content/farmhouses";
 import { useFarms } from "@/lib/farms/client";
+import { liveCities, multiCity } from "@/content/cities";
 import { formatPrice, site, whatsappLink } from "@/content/site";
 import type { Farmhouse, Package, PackageId } from "@/content/types";
 import { nightsBetween } from "@/lib/booking/dates";
@@ -81,7 +82,7 @@ export function EnquiryForm({
   defaultOccasion?: string;
   compact?: boolean;
 }) {
-  const { get: getFarmhouse, inCity: farmhousesIn } = useFarms();
+  const { get: getFarmhouse, farms: allFarms } = useFarms();
   const uid = useId();
   const id = (n: string) => `${uid}-${n}`;
   const router = useRouter();
@@ -165,11 +166,23 @@ export function EnquiryForm({
         <Field label="Farmhouse" id={id("farm")} error={errors.farmSlug?.message} className="col-span-2">
           <select id={id("farm")} className={cn(fieldBase, "appearance-none bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10")} style={{ backgroundImage: "var(--chevron)" }} {...register("farmSlug")}>
             <option value="">Choose a farmhouse…</option>
-            {farmhousesIn("bhopal").map((f) => (
-              <option key={f.slug} value={f.slug}>
-                {f.name} · up to {f.capacity.eventGuests} guests
-              </option>
-            ))}
+            {multiCity
+              ? liveCities.map((c) => (
+                  <optgroup key={c.slug} label={c.name}>
+                    {allFarms
+                      .filter((f) => f.city === c.slug)
+                      .map((f) => (
+                        <option key={f.slug} value={f.slug}>
+                          {f.name} · up to {f.capacity.eventGuests} guests
+                        </option>
+                      ))}
+                  </optgroup>
+                ))
+              : allFarms.map((f) => (
+                  <option key={f.slug} value={f.slug}>
+                    {f.name} · up to {f.capacity.eventGuests} guests
+                  </option>
+                ))}
           </select>
         </Field>
       )}
@@ -219,7 +232,7 @@ export function EnquiryForm({
 
       <Field label="Planning" id={id("pkg")} error={errors.packageId?.message} className="col-span-2 sm:col-span-1">
         <select id={id("pkg")} className={cn(fieldBase, "appearance-none bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10")} style={{ backgroundImage: "var(--chevron)" }} {...register("packageId")}>
-          {(pkgs.length ? pkgs : farmhousesIn("bhopal")[0] ? packagesFor(farmhousesIn("bhopal")[0]) : (site.packages as Package[])).map((p) => (
+          {(pkgs.length ? pkgs : allFarms[0] ? packagesFor(allFarms[0]) : (site.packages as Package[])).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>

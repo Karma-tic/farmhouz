@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, fieldBase } from "@/components/enquiry/EnquiryForm";
-import { cities } from "@/content/cities";
+import { cities, defaultCity } from "@/content/cities";
 import { slugify } from "@/lib/farms/schema";
 import { listingPhoto } from "@/lib/listings/photos";
 import { LISTING_STATUSES, type ListingData } from "@/lib/listings/schema";
@@ -21,8 +21,8 @@ const areaName = (s: string) => AREAS.find((a) => a.slug === s)?.name ?? s;
 const blank = (): ListingData => ({
   slug: "",
   name: "",
-  city: "bhopal",
-  area: AREAS[0]?.slug ?? "",
+  city: defaultCity,
+  area: AREAS.find((a) => a.city === defaultCity)?.slug ?? "",
   locality: "",
   about: "",
   facts: [],
@@ -204,7 +204,7 @@ function Editor({ initial, prev, busy, onCancel, onSave }: { initial: ListingDat
         />
       </Field>
       <Field label="Area" id="d-area">
-        <select id="d-area" className={fieldBase} value={l.area} onChange={(e) => set({ area: e.target.value, city: AREAS.find((a) => a.slug === e.target.value)?.city ?? "bhopal" })}>
+        <select id="d-area" className={fieldBase} value={l.area} onChange={(e) => set({ area: e.target.value, city: AREAS.find((a) => a.slug === e.target.value)?.city ?? defaultCity })}>
           {AREAS.map((a) => (
             <option key={a.slug} value={a.slug}>
               {a.name}

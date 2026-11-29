@@ -5,6 +5,7 @@ import { Check, Loader2, MessageCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { defaultCity, liveCities, multiCity } from "@/content/cities";
 import { site, whatsappLink } from "@/content/site";
 import { SOURCES, waitlistSchema, type WaitlistInput } from "@/lib/booking/schema";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ export function WaitlistForm({ defaultOccasion, compact }: { defaultOccasion?: s
   } = useForm<WaitlistInput>({
     resolver: zodResolver(waitlistSchema),
     mode: "onTouched",
-    defaultValues: { name: "", phone: "", occasion: defaultOccasion ?? "", when: "", notes: "", source: "", company: "" },
+    defaultValues: { name: "", phone: "", occasion: defaultOccasion ?? "", when: "", notes: "", source: "", city: defaultCity, company: "" },
   });
 
   if (done)
@@ -65,6 +66,17 @@ export function WaitlistForm({ defaultOccasion, compact }: { defaultOccasion?: s
       <Field label="WhatsApp number" id={id("p")} error={errors.phone?.message} className="col-span-2 sm:col-span-1">
         <input id={id("p")} type="tel" inputMode="tel" autoComplete="tel-national" className={cn(fieldBase, "font-mono")} aria-invalid={!!errors.phone} {...register("phone")} />
       </Field>
+      {multiCity && (
+        <Field label="City" id={id("c")} className="col-span-2 sm:col-span-1">
+          <select id={id("c")} className={fieldBase} {...register("city")}>
+            {liveCities.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field label="What are you planning?" id={id("o")} className="col-span-2 sm:col-span-1">
         <select id={id("o")} className={fieldBase} {...register("occasion")}>
           <option value="">Choose one</option>

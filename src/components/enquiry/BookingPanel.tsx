@@ -15,8 +15,7 @@ import { cn } from "@/lib/utils";
  * on the homepage the guest picks one first and the calendar shows its booked dates.
  */
 export default function BookingPanel({ farmSlug }: { farmSlug?: string }) {
-  const { inCity: farmhousesIn } = useFarms();
-  const farms = farmhousesIn("bhopal");
+  const { farms } = useFarms();
   const [chosen, setChosen] = useState(farmSlug ?? farms[0]?.slug ?? "");
   const slug = farmSlug ?? chosen;
   const [range, setRange] = useState<DateRange | undefined>();

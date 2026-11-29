@@ -10,13 +10,14 @@ import { fromPrice } from "@/content/farmhouses";
 import { useFarms } from "@/lib/farms/client";
 import { formatPrice, site } from "@/content/site";
 import { cn } from "@/lib/utils";
+import { liveCityNames } from "@/content/cities";
 
 /**
  * Mobile-only bar that appears after the hero; hides on scroll down, returns on
  * scroll up. On a farmhouse page it opens "Request to book"; elsewhere it links to search.
  */
 export function MobileBookingBar() {
-  const { get: getFarmhouse, inCity: farmhousesIn } = useFarms();
+  const { get: getFarmhouse, farms: allFarms } = useFarms();
   const [visible, setVisible] = useState(false);
   const path = usePathname();
   const { openEnquiry } = useEnquiry();
@@ -42,13 +43,13 @@ export function MobileBookingBar() {
   if (hidden) return null;
   const show = visible;
   const price = farm ? fromPrice(farm) : null;
-  const nights = farmhousesIn("bhopal").flatMap((f) => (f.price.night != null ? [f.price.night] : []));
+  const nights = allFarms.flatMap((f) => (f.price.night != null ? [f.price.night] : []));
   const lowestNight = nights.length ? Math.min(...nights) : null;
   const inner = (
     <>
       <span className="text-sm">
         {!site.launched ? (
-          <>Launching soon in Bhopal</>
+          <>Launching soon in {liveCityNames}</>
         ) : farm ? (
           <>
             From <span className="font-mono font-medium tracking-wide">{formatPrice(price?.amount)}</span> / {price?.unit}

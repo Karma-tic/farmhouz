@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { liveCityNames, multiCity } from "@/content/cities";
 import { getListings } from "@/lib/listings/server";
 import { cn } from "@/lib/utils";
 import { ListingCard } from "./ListingCard";
@@ -8,7 +9,8 @@ import { ListingCard } from "./ListingCard";
 /** A few directory farmhouses with a link to the full list. Renders nothing when there are none. */
 export async function DirectoryStrip({
   area,
-  title = "Farmhouses around Bhopal",
+  city,
+  title = `Farmhouses around ${liveCityNames}`,
   intro = "Pick one and send a free request — we call the owner and check your date for you.",
   limit = 6,
   daylight,
@@ -16,6 +18,8 @@ export async function DirectoryStrip({
   id,
 }: {
   area?: string;
+  /** only this city's farmhouses */
+  city?: string;
   title?: string;
   intro?: string;
   limit?: number;
@@ -24,7 +28,7 @@ export async function DirectoryStrip({
   id?: string;
 }) {
   const all = await getListings();
-  const items = area ? all.filter((l) => l.area === area) : all;
+  const items = all.filter((l) => (!city || l.city === city) && (!area || l.area === area));
   if (!items.length) return null;
   return (
     <section id={id} data-daylight={daylight} aria-labelledby={`${id ?? "dir"}-title`} className={cn("mb-16", className)}>
@@ -36,7 +40,7 @@ export async function DirectoryStrip({
           <p className="mt-2 max-w-[60ch] text-muted">{intro}</p>
         </div>
         <Button asChild variant="outline" className="text-ink">
-          <Link href={area ? `/farmhouses#${area}` : "/farmhouses"}>
+          <Link href={`${city && multiCity ? `/${city}/farmhouses` : "/farmhouses"}${area ? `#${area}` : ""}`}>
             See all {items.length} <ArrowRight />
           </Link>
         </Button>

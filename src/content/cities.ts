@@ -1,7 +1,11 @@
 import type { City } from "./types";
 
 /**
- * Cities and their areas. Add a city here (live: false shows it as "coming soon").
+ * Cities and their areas. Every page, form and map reads from this list.
+ *
+ * To open a new city: add its areas (with drive times from its centre) and set
+ * `live: true`. Its directory, guide pages (/farmhouse-in-<city>), sitemap entries
+ * and city pickers all follow from this list.
  * Coordinates are approximate area centres used for the stylised map.
  */
 export const cities: City[] = [
@@ -12,6 +16,7 @@ export const cities: City[] = [
     live: true,
     tagline: "Lakes, forest edges and wide open farms, all within an hour of New Market.",
     centre: { name: "New Market", lat: 23.2335, lng: 77.4005 },
+    mapBounds: { minLat: 23.11, maxLat: 23.31, minLng: 77.27, maxLng: 77.56 },
     areas: [
       { slug: "kerwa", name: "Kerwa", blurb: "Forest edges and the dam reservoir. Cool evenings, quiet roads.", lat: 23.168, lng: 77.338, kmFromCentre: 16, driveTime: "35 min" },
       { slug: "kolar-road", name: "Kolar Road", blurb: "Easy to reach from the city, plenty of space for big parties.", lat: 23.158, lng: 77.418, kmFromCentre: 12, driveTime: "30 min" },
@@ -35,5 +40,23 @@ export const cities: City[] = [
 ];
 
 export const liveCities = cities.filter((c) => c.live);
+/** The city used when nothing else says which (first live city). */
+export const defaultCity = liveCities[0]?.slug ?? cities[0].slug;
+/** True once more than one city is live: city pickers and city labels show up. */
+export const multiCity = liveCities.length > 1;
+/** "Bhopal", "Bhopal & Indore", "Bhopal, Indore & Jabalpur" — for brand-wide copy. */
+export const liveCityNames = (() => {
+  const n = liveCities.map((c) => c.name);
+  return n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} & ${n[n.length - 1]}`;
+})();
 export const getCity = (slug: string) => cities.find((c) => c.slug === slug);
+/** Map frame for a city: its own bounds, or a padded box around its centre and areas. */
+export function mapBoundsFor(c: City) {
+  if (c.mapBounds) return c.mapBounds;
+  const pts = [c.centre, ...c.areas];
+  const lats = pts.map((p) => p.lat);
+  const lngs = pts.map((p) => p.lng);
+  const pad = 0.03;
+  return { minLat: Math.min(...lats) - pad, maxLat: Math.max(...lats) + pad, minLng: Math.min(...lngs) - pad, maxLng: Math.max(...lngs) + pad };
+}
 export const getArea = (city: string, area: string) => getCity(city)?.areas.find((a) => a.slug === area);

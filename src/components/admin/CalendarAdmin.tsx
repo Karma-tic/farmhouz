@@ -16,9 +16,9 @@ type Block = { day: string; reason: string; bookingId: string | null };
 
 /** Block / unblock dates per farmhouse. Booked dates (from confirmed bookings) are locked. */
 export function CalendarAdmin() {
-  const { inCity: farmhousesIn } = useFarms();
+  const { farms: allFarms } = useFarms();
   const id = useId();
-  const farms = farmhousesIn("bhopal");
+  const farms = allFarms;
   const [farm, setFarm] = useState(farms[0]?.slug ?? "");
   const { data, setData, needsLogin, reload, error } = useAdminData<{ blocks: Block[] }>(`/api/admin/blocks?farm=${farm}`, 0);
   const [pending, setPending] = useState<{ add: Set<string>; remove: Set<string> }>({ add: new Set(), remove: new Set() });

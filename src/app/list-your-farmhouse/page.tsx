@@ -5,10 +5,11 @@ import { Footer } from "@/components/sections/Footer";
 import { Reveal } from "@/components/ui/reveal";
 import { site } from "@/content/site";
 import { LeadForm } from "./LeadForm";
+import { liveCityNames } from "@/content/cities";
 
 export const metadata: Metadata = {
   title: "List your farmhouse",
-  description: `Own a farmhouse around Bhopal? ${site.name} finds you guests, handles the calls and only sends confirmed, paid bookings.`,
+  description: `Own a farmhouse around ${liveCityNames}? ${site.name} finds you guests, handles the calls and only sends confirmed, paid bookings.`,
   alternates: { canonical: "/list-your-farmhouse" },
 };
 
@@ -30,7 +31,7 @@ export default function ListYourFarmhouse() {
               Your farm, <span className="italic-soft text-terra">booked more often.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted">
-              {site.name} is a booking agent for the best farmhouses around Bhopal. We photograph your property, list it beautifully, answer every enquiry and send you confirmed bookings with the advance already paid.
+              {site.name} is a booking agent for the best farmhouses around {liveCityNames}. We photograph your property, list it beautifully, answer every enquiry and send you confirmed bookings with the advance already paid.
             </p>
           </Reveal>
           <Reveal delay={0.08} className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] shadow-lift">
