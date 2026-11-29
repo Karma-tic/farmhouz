@@ -8,7 +8,10 @@ import { scrollToTarget } from "@/components/providers/SmoothScroll";
  */
 export function handleHashLink(e: React.MouseEvent<HTMLAnchorElement>, href: string, after?: () => void) {
   const hash = href.split("#")[1];
-  if (!hash || window.location.pathname !== "/") return;
+  if (!hash || window.location.pathname !== "/") {
+    after?.(); // ordinary page link: let it navigate, but still close menus
+    return;
+  }
   const el = document.getElementById(hash);
   if (!el) return;
   e.preventDefault();

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GuideBooking, GuideFaqs } from "@/components/guides/GuideParts";
+import { DirectoryStrip } from "@/components/listings/DirectoryStrip";
 import { Footer } from "@/components/sections/Footer";
 import { GUIDE_BASE, areaGuides, occasionGuides } from "@/content/guides";
 import { site } from "@/content/site";
@@ -71,6 +72,7 @@ export default async function FarmhousesInBhopal() {
           </ul>
         </section>
 
+        <DirectoryStrip daylight="0.58" />
         <GuideBooking farms={farms} title="Farmhouses around Bhopal" />
         <GuideFaqs faqs={faqs} />
       </main>

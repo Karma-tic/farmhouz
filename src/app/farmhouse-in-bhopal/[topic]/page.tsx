@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GuideBooking, GuideChecklist, GuideFaqs, GuideRelated } from "@/components/guides/GuideParts";
+import { DirectoryStrip } from "@/components/listings/DirectoryStrip";
 import { Footer } from "@/components/sections/Footer";
 import { GUIDE_BASE, getGuide, guides } from "@/content/guides";
 import { site } from "@/content/site";
@@ -71,6 +72,11 @@ export default async function GuidePage({ params }: PageProps<"/farmhouse-in-bho
           </section>
         )}
 
+        {g.area ? (
+          <DirectoryStrip daylight="0.6" area={g.area} title={`Farmhouses in ${g.h1[0].replace(/^Farmhouses in /, "").replace(/,$/, "")}`} />
+        ) : (
+          <DirectoryStrip daylight="0.6" limit={3} title="Farmhouses you can ask about" />
+        )}
         <GuideBooking farms={farms} occasion={g.waitlistOccasion} title={g.kind === "area" ? `Farmhouses in ${g.h1[0].replace(/^Farmhouses in /, "").replace(/,$/, "")}` : "Farmhouses that suit this"} />
 
         <section data-daylight="0.68" aria-labelledby="g-how" className="mb-16">

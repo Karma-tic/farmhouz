@@ -1,0 +1,265 @@
+"use client";
+
+import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, fieldBase } from "@/components/enquiry/EnquiryForm";
+import { cities } from "@/content/cities";
+import { slugify } from "@/lib/farms/schema";
+import { LISTING_STATUSES, type ListingData } from "@/lib/listings/schema";
+import { cn } from "@/lib/utils";
+import { AdminShell } from "./AdminShell";
+import { adminFetch, useAdminData } from "./useAdmin";
+
+type Row = ListingData & { requests: number; ownerRequests: number; updatedAt: string };
+const AREAS = cities.flatMap((c) => c.areas.map((a) => ({ ...a, city: c.slug })));
+const areaName = (s: string) => AREAS.find((a) => a.slug === s)?.name ?? s;
+
+const blank = (): ListingData => ({
+  slug: "",
+  name: "",
+  city: "bhopal",
+  area: AREAS[0]?.slug ?? "",
+  locality: "",
+  about: "",
+  facts: [],
+  guests: "",
+  pool: null,
+  overnight: null,
+  events: null,
+  status: "unclaimed",
+  published: true,
+  partnerSlug: "",
+  private: { contactName: "", contactPhone: "", contactNote: "", sources: [], notes: "" },
+});
+
+const tri = (v: boolean | null) => (v == null ? "" : v ? "yes" : "no");
+const fromTri = (s: string) => (s === "" ? null : s === "yes");
+
+/** Directory: farmhouses listed from public facts before the owner signs up. */
+export function DirectoryAdmin() {
+  const { data, needsLogin, reload, error } = useAdminData<{ listings: Row[] }>("/api/admin/listings", 0);
+  const [edit, setEdit] = useState<{ l: ListingData; prev?: string } | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const save = async (l: ListingData, prev?: string) => {
+    setBusy(true);
+    setMsg("");
+    try {
+      await adminFetch("/api/admin/listings", { method: "POST", body: JSON.stringify({ listings: [l], previousSlug: prev }) });
+      setEdit(null);
+      setMsg(`${l.name} saved.`);
+      await reload();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Couldn't save");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const quick = (r: Row, patch: Partial<ListingData>) => {
+    const { requests: _r, ownerRequests: _o, updatedAt: _u, ...l } = r;
+    void _r;
+    void _o;
+    void _u;
+    return save({ ...l, ...patch }, l.slug);
+  };
+  const remove = async (r: Row) => {
+    if (!window.confirm(`Delete ${r.name} for good? Hiding it is usually better.`)) return;
+    await adminFetch(`/api/admin/listings?slug=${encodeURIComponent(r.slug)}`, { method: "DELETE" });
+    await reload();
+  };
+
+  const rows = data?.listings ?? [];
+  const live = rows.filter((r) => r.published && r.status !== "removed").length;
+
+  return (
+    <AdminShell needsLogin={needsLogin} onLogin={reload}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="display display-md mb-2">Directory</h1>
+          <p className="max-w-[70ch] text-muted">
+            Farmhouses listed from public facts, before the owner signs up. Public at /farmhouses{data ? ` · ${live} showing, ${rows.length} in total` : ""}. Only names, areas and public facts — no copied photos or invented prices.
+          </p>
+        </div>
+        <Button onClick={() => setEdit({ l: blank() })}>
+          <Plus /> Add listing
+        </Button>
+      </div>
+      {error && <p className="mb-4 text-terra">{error}</p>}
+      {msg && (
+        <p role="status" className="mb-4 text-sm text-sage">
+          {msg}
+        </p>
+      )}
+
+      {edit && <Editor initial={edit.l} prev={edit.prev} busy={busy} onCancel={() => setEdit(null)} onSave={save} />}
+
+      {!data ? (
+        <p className="text-muted">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="rounded-[var(--radius-card)] border border-dashed border-line p-10 text-center text-muted">No listings yet.</p>
+      ) : (
+        <ul className="grid gap-3">
+          {rows.map((r) => {
+            const hidden = !r.published || r.status === "removed";
+            return (
+              <li key={r.slug} className={cn("flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-card p-4 md:flex-row md:items-center", hidden && "opacity-60")}>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">
+                    {r.name}{" "}
+                    <span className={cn("ml-1 rounded-full px-2 py-0.5 text-xs", r.status === "partnered" ? "bg-sage text-cream" : r.status === "removed" ? "bg-terra/15 text-terra" : "bg-ink/5 text-muted")}>{r.status}</span>
+                    {!r.published && r.status !== "removed" && <span className="ml-1 rounded-full bg-ink/5 px-2 py-0.5 text-xs text-muted">hidden</span>}
+                  </p>
+                  <p className="text-sm text-muted">
+                    {areaName(r.area)}
+                    {r.locality && ` · ${r.locality}`} · {r.requests} guest request{r.requests === 1 ? "" : "s"}
+                    {r.ownerRequests > 0 && ` · ${r.ownerRequests} owner message${r.ownerRequests === 1 ? "" : "s"}`}
+                    {r.private.contactPhone && ` · ${r.private.contactPhone}`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {!hidden && (
+                    <Button asChild size="sm" variant="outline" className="text-ink">
+                      <a href={`/farmhouses/${r.slug}`} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink /> View
+                      </a>
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" className="text-ink" onClick={() => setEdit({ l: { ...r }, prev: r.slug })}>
+                    <Pencil /> Edit
+                  </Button>
+                  {hidden ? (
+                    <Button size="sm" variant="outline" className="text-ink" disabled={busy} onClick={() => quick(r, { published: true, status: r.status === "removed" ? "unclaimed" : r.status })}>
+                      Show
+                    </Button>
+                  ) : (
+                    <Button size="sm" variant="outline" className="text-ink" disabled={busy} onClick={() => quick(r, { published: false })}>
+                      Hide
+                    </Button>
+                  )}
+                  {r.status === "unclaimed" && (
+                    <Button size="sm" variant="sage" disabled={busy} onClick={() => quick(r, { status: "partnered" })}>
+                      Mark partnered
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" className="text-terra" onClick={() => remove(r)} aria-label={`Delete ${r.name}`}>
+                    <Trash2 />
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </AdminShell>
+  );
+}
+
+function Editor({ initial, prev, busy, onCancel, onSave }: { initial: ListingData; prev?: string; busy: boolean; onCancel: () => void; onSave: (l: ListingData, prev?: string) => void }) {
+  const [l, setL] = useState<ListingData>(initial);
+  const [slugEdited, setSlugEdited] = useState(Boolean(prev));
+  const set = (patch: Partial<ListingData>) => setL((x) => ({ ...x, ...patch }));
+  const setP = (patch: Partial<ListingData["private"]>) => setL((x) => ({ ...x, private: { ...x.private, ...patch } }));
+  const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+  const valid = l.name.trim().length >= 2 && l.slug.length >= 3;
+
+  return (
+    <form
+      className="mb-8 grid gap-5 rounded-[28px] border border-sage bg-card p-6 md:grid-cols-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) onSave(l, prev);
+      }}
+    >
+      <p className="display text-[1.6rem] md:col-span-2">{prev ? `Edit ${initial.name}` : "Add a listing"}</p>
+      <Field label="Farmhouse name" id="d-name">
+        <input id="d-name" className={fieldBase} value={l.name} onChange={(e) => set({ name: e.target.value, ...(slugEdited ? {} : { slug: slugify(`${e.target.value} ${l.area}`) }) })} required />
+      </Field>
+      <Field label="Link" id="d-slug" hint={`farmhouze.in/farmhouses/${l.slug || "…"}`}>
+        <input
+          id="d-slug"
+          className={cn(fieldBase, "font-mono")}
+          value={l.slug}
+          onChange={(e) => {
+            setSlugEdited(true);
+            set({ slug: slugify(e.target.value) });
+          }}
+        />
+      </Field>
+      <Field label="Area" id="d-area">
+        <select id="d-area" className={fieldBase} value={l.area} onChange={(e) => set({ area: e.target.value, city: AREAS.find((a) => a.slug === e.target.value)?.city ?? "bhopal" })}>
+          {AREAS.map((a) => (
+            <option key={a.slug} value={a.slug}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Locality (area-level, no address)" id="d-loc">
+        <input id="d-loc" className={fieldBase} value={l.locality} placeholder="e.g. Near Kerwa Dam" onChange={(e) => set({ locality: e.target.value })} />
+      </Field>
+      <Field label="Guests (as listed)" id="d-guests">
+        <input id="d-guests" className={fieldBase} value={l.guests} placeholder="e.g. Up to 100 guests for events" onChange={(e) => set({ guests: e.target.value })} />
+      </Field>
+      <div className="grid grid-cols-3 gap-3">
+        {(
+          [
+            ["pool", "Pool"],
+            ["overnight", "Night stays"],
+            ["events", "Events"],
+          ] as const
+        ).map(([k, label]) => (
+          <Field key={k} label={label} id={`d-${k}`}>
+            <select id={`d-${k}`} className={fieldBase} value={tri(l[k])} onChange={(e) => set({ [k]: fromTri(e.target.value) } as Partial<ListingData>)}>
+              <option value="">Unknown</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </Field>
+        ))}
+      </div>
+      <Field label="About (1–3 sentences, factual)" id="d-about" className="md:col-span-2">
+        <textarea id="d-about" rows={3} className={cn(fieldBase, "min-h-24 py-3")} value={l.about} onChange={(e) => set({ about: e.target.value })} />
+      </Field>
+      <Field label="Facts (one per line, as listed publicly)" id="d-facts" className="md:col-span-2">
+        <textarea id="d-facts" rows={3} className={cn(fieldBase, "min-h-24 py-3")} value={l.facts.join("\n")} onChange={(e) => set({ facts: lines(e.target.value).slice(0, 8) })} />
+      </Field>
+      <Field label="Status" id="d-status">
+        <select id="d-status" className={fieldBase} value={l.status} onChange={(e) => set({ status: e.target.value as ListingData["status"] })}>
+          {LISTING_STATUSES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </Field>
+      <label className="flex min-h-11 items-center gap-3 self-end">
+        <input type="checkbox" checked={l.published} onChange={(e) => set({ published: e.target.checked })} /> Show on the site
+      </label>
+
+      <p className="eyebrow mt-2 text-sage md:col-span-2">Private — admin and alerts only</p>
+      <Field label="Contact name" id="d-cn">
+        <input id="d-cn" className={fieldBase} value={l.private.contactName} onChange={(e) => setP({ contactName: e.target.value })} />
+      </Field>
+      <Field label="Public business phone" id="d-cp">
+        <input id="d-cp" className={cn(fieldBase, "font-mono")} value={l.private.contactPhone} onChange={(e) => setP({ contactPhone: e.target.value })} />
+      </Field>
+      <Field label="Where the contact is from" id="d-cnote" className="md:col-span-2">
+        <input id="d-cnote" className={fieldBase} value={l.private.contactNote} placeholder="e.g. Google Maps listing" onChange={(e) => setP({ contactNote: e.target.value })} />
+      </Field>
+      <Field label="Source links (one per line)" id="d-src" className="md:col-span-2">
+        <textarea id="d-src" rows={2} className={cn(fieldBase, "min-h-20 py-3 font-mono text-sm")} value={l.private.sources.join("\n")} onChange={(e) => setP({ sources: lines(e.target.value).slice(0, 10) })} />
+      </Field>
+      <Field label="Notes" id="d-notes" className="md:col-span-2">
+        <textarea id="d-notes" rows={2} className={cn(fieldBase, "min-h-20 py-3")} value={l.private.notes} onChange={(e) => setP({ notes: e.target.value })} />
+      </Field>
+      <div className="flex gap-3 md:col-span-2">
+        <Button type="submit" disabled={!valid || busy}>
+          {busy ? "Saving…" : "Save"}
+        </Button>
+        <Button type="button" variant="outline" className="text-ink" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

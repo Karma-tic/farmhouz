@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
 import { adminFetch, useAdminData } from "./useAdmin";
 
-type Person = { id: string; createdAt: string; name: string; phone: string; occasion: string | null; when: string | null; guests: number | null; notes: string | null; source: string | null; ref: string | null; status: string };
+type Person = { id: string; createdAt: string; name: string; phone: string; occasion: string | null; when: string | null; guests: number | null; notes: string | null; source: string | null; ref: string | null; listing: string | null; listingName: string | null; status: string };
 const STATUSES = ["new", "contacted", "booked", "not-interested"];
 
 /** Pre-launch guest waitlist: people to WhatsApp the day bookings open. */
@@ -23,7 +23,7 @@ export function WaitlistAdmin() {
     <AdminShell needsLogin={needsLogin} onLogin={reload}>
       <h1 className="display display-md mb-2">Guest waitlist</h1>
       <p className="mb-6 text-muted">
-        People who asked to hear first when bookings open{data ? ` · ${data.people.length} total, ${fresh} not contacted yet` : ""}.
+        People who asked to hear first when bookings open, or asked us to check a date at a directory farmhouse{data ? ` · ${data.people.length} total, ${fresh} not contacted yet` : ""}.
       </p>
       {error && <p className="text-terra">{error}</p>}
       {!data ? (
@@ -51,6 +51,15 @@ export function WaitlistAdmin() {
                 </select>
               </div>
               <p className="mb-3 font-mono">{p.phone}</p>
+              {p.listing && (
+                <p className="mb-3 text-sm">
+                  Asked about{" "}
+                  <a href={`/farmhouses/${p.listing}`} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                    {p.listingName ?? p.listing}
+                  </a>{" "}
+                  — call the owner (number in Directory)
+                </p>
+              )}
               {p.notes && <p className="mb-3 text-sm text-muted">{p.notes}</p>}
               {(p.source || p.ref) && <p className="eyebrow mb-3 text-sage">Heard via {[p.source, p.ref && `link: ${p.ref}`].filter(Boolean).join(" · ")}</p>}
               <Button asChild size="sm" variant="sage">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ExternalLink, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fieldBase } from "@/components/enquiry/EnquiryForm";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
 import { adminFetch, useAdminData } from "./useAdmin";
 
-type Lead = { id: string; createdAt: string; name: string; phone: string; farmName: string; area: string | null; guests: number | null; hasPool: boolean | null; photosLink: string | null; notes: string | null; source: string | null; ref: string | null; status: string };
+type Lead = { id: string; createdAt: string; name: string; phone: string; farmName: string; area: string | null; guests: number | null; hasPool: boolean | null; photosLink: string | null; notes: string | null; source: string | null; ref: string | null; listing: string | null; listingName: string | null; kind: string | null; status: string };
 const STATUSES = ["new", "contacted", "visited", "listed", "declined"];
 
 export function LeadsAdmin() {
@@ -49,6 +50,15 @@ export function LeadsAdmin() {
               <p className="mb-3">
                 {l.name} · <span className="font-mono">{l.phone}</span>
               </p>
+              {l.listing && (
+                <p className="mb-3 text-sm">
+                  {l.kind === "remove" ? "Asked to remove" : l.kind === "correct" ? "Asked to correct" : "Wants to list"}{" "}
+                  <Link href="/admin/directory" className="font-medium underline">
+                    {l.listingName ?? l.listing}
+                  </Link>{" "}
+                  (directory listing)
+                </p>
+              )}
               {l.notes && <p className="mb-3 text-sm text-muted">{l.notes}</p>}
               {(l.source || l.ref) && <p className="eyebrow mb-3 text-sage">Heard via {[l.source, l.ref && `link: ${l.ref}`].filter(Boolean).join(" · ")}</p>}
               <div className="flex flex-wrap gap-2">

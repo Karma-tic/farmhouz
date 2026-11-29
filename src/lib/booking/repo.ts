@@ -246,7 +246,7 @@ export async function createLead(l: LeadInput) {
 
 export async function listLeads() {
   const sql = await db();
-  const rows = await sql`select * from owner_leads order by created_at desc limit 200`;
+  const rows = await sql`select o.*, l.data->>'name' as listing_name from owner_leads o left join listings l on l.slug = o.listing order by o.created_at desc limit 200`;
   return rows.map((r) => ({
     id: String(r.id),
     createdAt: iso(r.created_at) as string,
@@ -260,6 +260,9 @@ export async function listLeads() {
     notes: (r.notes as string) ?? null,
     source: (r.source as string) ?? null,
     ref: (r.ref as string) ?? null,
+    listing: (r.listing as string) ?? null,
+    listingName: (r.listing_name as string) ?? null,
+    kind: (r.kind as string) ?? null,
     status: String(r.status),
   }));
 }
@@ -278,7 +281,7 @@ export async function createWaitlist(w: WaitlistInput) {
 
 export async function listWaitlist() {
   const sql = await db();
-  const rows = await sql`select * from waitlist order by created_at desc limit 500`;
+  const rows = await sql`select w.*, l.data->>'name' as listing_name from waitlist w left join listings l on l.slug = w.listing order by w.created_at desc limit 500`;
   return rows.map((r) => ({
     id: String(r.id),
     createdAt: iso(r.created_at) as string,
@@ -290,6 +293,8 @@ export async function listWaitlist() {
     notes: (r.notes as string) ?? null,
     source: (r.source as string) ?? null,
     ref: (r.ref as string) ?? null,
+    listing: (r.listing as string) ?? null,
+    listingName: (r.listing_name as string) ?? null,
     status: String(r.status),
   }));
 }

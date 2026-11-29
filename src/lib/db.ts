@@ -123,6 +123,21 @@ alter table owner_leads add column if not exists source text;
 alter table owner_leads add column if not exists ref text;
 alter table waitlist add column if not exists source text;
 alter table waitlist add column if not exists ref text;
+
+create table if not exists listings (
+  slug          text primary key,
+  data          jsonb not null,
+  private       jsonb not null default '{}'::jsonb,
+  status        text not null default 'unclaimed',
+  published     boolean not null default true,
+  partner_slug  text,
+  sort          int not null default 0,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+alter table waitlist add column if not exists listing text;
+alter table owner_leads add column if not exists listing text;
+alter table owner_leads add column if not exists kind text;
 `;
 
 /** Returns the SQL client, creating tables on the first call of each server instance. */

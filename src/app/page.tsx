@@ -10,6 +10,7 @@ import { Numbers } from "@/components/sections/Numbers";
 import { Packages } from "@/components/sections/Packages";
 import { Reviews } from "@/components/sections/Reviews";
 import { FarmWalk } from "@/components/sections/FarmWalk";
+import { DirectoryStrip } from "@/components/listings/DirectoryStrip";
 import { faqJsonLd, JsonLd, orgJsonLd } from "@/lib/seo";
 
 /** "A Day at Farmhouze": scrolling the page is living one day at the farm. */
@@ -21,6 +22,9 @@ export default function Home() {
         <Numbers />
         <FarmWalk />
         <Packages />
+        <div className="container-x">
+          <DirectoryStrip id="directory" daylight="0.52" className="mb-0 pb-[clamp(3rem,8vw,6rem)]" />
+        </div>
         <Gallery />
         <Celebrations />
         <Booking />

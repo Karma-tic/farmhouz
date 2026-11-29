@@ -283,9 +283,14 @@ export const site = {
 
 export type Site = typeof site;
 
-/** Main navigation; before launch the farmhouse walk-through becomes the owners' pitch. */
+/** Main navigation; before launch it leads with the directory and the walk-through becomes the owners' pitch. */
 export function navItems() {
-  return site.launched ? site.nav : site.nav.map((n) => (n.href === "/#farmhouses" ? { label: "For owners", href: n.href } : n));
+  if (site.launched) return site.nav;
+  // pre-launch: "Farmhouses" opens the directory; the walk-through becomes the owners' pitch
+  return [
+    { label: "Farmhouses", href: "/farmhouses" },
+    ...site.nav.filter((n) => n.href !== "/#gallery").map((n) => (n.href === "/#farmhouses" ? { label: "For owners", href: n.href } : n)),
+  ];
 }
 
 export function formatPrice(p: number | null | undefined) {
