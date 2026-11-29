@@ -19,6 +19,8 @@ export const cities: City[] = [
       { slug: "neelbad", name: "Neelbad & Sehore Road", blurb: "Mango orchards and farm lanes on the western side.", lat: 23.205, lng: 77.31, kmFromCentre: 13, driveTime: "30 min" },
       { slug: "bhojpur-road", name: "Bhojpur Road", blurb: "Open fields towards the old Bhojpur temple. Big skies.", lat: 23.142, lng: 77.515, kmFromCentre: 20, driveTime: "40 min" },
       { slug: "raisen-road", name: "Raisen Road", blurb: "Green belts on the eastern edge, good for weddings.", lat: 23.278, lng: 77.5, kmFromCentre: 14, driveTime: "30 min" },
+      { slug: "berasia-road", name: "Berasia Road & Airport", blurb: "Quiet farms north of the city, out past the airport and along Berasia Road.", lat: 23.296, lng: 77.372, kmFromCentre: 15, driveTime: "35 min" },
+      { slug: "indore-road", name: "Indore Road & Bhauri", blurb: "Farms off the Indore highway around Phanda and Bhauri, on the western edge.", lat: 23.255, lng: 77.286, kmFromCentre: 18, driveTime: "35 min" },
     ],
   },
   {

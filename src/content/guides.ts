@@ -318,6 +318,8 @@ const areaCopy: Record<string, { goodFor: string[]; extra: string; related: stri
   neelbad: { goodFor: ["Orchard day outs", "Pre-wedding shoots", "Family get-togethers"], extra: "Mango orchards and farm lanes on the western side of Bhopal.", related: ["pre-wedding-shoot", "day-out", "bhadbhada", "kerwa"] },
   "bhojpur-road": { goodFor: ["Weekend escapes", "Open-sky bonfires", "Small weddings"], extra: "Open fields and big skies on the way towards Bhojpur.", related: ["night-stay", "small-wedding", "raisen-road", "kolar-road"] },
   "raisen-road": { goodFor: ["Weddings and haldi", "Large celebrations", "Weekend stays"], extra: "Green belts on the eastern edge of the city, good for bigger functions.", related: ["small-wedding", "haldi-mehendi", "bhojpur-road", "kolar-road"] },
+  "berasia-road": { goodFor: ["Pool day outs", "Birthday parties", "Night stays"], extra: "Many of Bhopal's party farmhouses with pools sit on this side of the city.", related: ["pool-party", "birthday-party", "raisen-road", "indore-road"] },
+  "indore-road": { goodFor: ["Night stays", "Family get-togethers", "Day outs"], extra: "Easy to reach along the highway, with gated farm plots and farm stays.", related: ["night-stay", "day-out", "neelbad", "berasia-road"] },
 };
 
 export const areaGuides: Guide[] = bhopal.areas.map((a) => {
