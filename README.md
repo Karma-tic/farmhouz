@@ -1,12 +1,18 @@
 # Farmhouze
 
-**Bhopal's farmhouses, checked and booked for you.** Farmhouze is a booking agent: guests pick a farmhouse and send a free request, you confirm with the owner, the guest pays an advance by UPI, and they get a booking pass.
+A group planning a stay near Bhopal needs to know whether a property is available, what it will cost and when the booking is confirmed. Farmhouze gives guests one link to track the request from the initial enquiry to the booking pass.
 
-Scrolling the site is still "a day at the farm" — the sky moves from dawn to bonfire night — and each booking's tracking page is lit by its status: dawn when requested, golden hour when it's free, night when it's booked.
+[Visit Farmhouze](https://farmhouze.in/) · [Booking workflow](#how-a-booking-works) · [Local setup](#run-locally)
 
-Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, Postgres (`postgres`), GSAP, Lenis, Motion, React Three Fiber, react-day-picker, react-hook-form + zod, Radix and Resend.
+**Early access** · The live site collects guest waitlist entries and owner applications. The workflow below describes the booking system for listed properties.
 
----
+![Farmhouze website for farmhouse stays and celebrations near Bhopal](docs/previews/farmhouze.webp)
+
+## How it works
+
+The guest and the operator have different views of the same request. The operator checks dates with the owner, quotes the stay and verifies the UPI advance. The guest follows each status change on the tracking page.
+
+Next.js and React power both views. PostgreSQL stores the booking state, Zod validates requests and Resend handles email notifications. The visual layer uses Tailwind CSS, GSAP, Lenis, Motion and React Three Fiber.
 
 ## How a booking works
 
@@ -21,7 +27,7 @@ Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, 
 
 A lapsed hold shows as **expired**; the guest can tap "Check again". Exact addresses and owner numbers never reach the browser until a booking is confirmed (they live in `src/content/owners.server.ts`).
 
-## Pre-launch mode (now)
+## Early access configuration
 
 Until real farmhouses are listed, the site runs in **pre-launch mode**: sample farmhouses are hidden, the homepage walk-through pitches to farmhouse owners, and every "book" button collects a **guest waitlist** instead (see `/admin/waitlist`). Owner applications land in `/admin/leads`.
 
