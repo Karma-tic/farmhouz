@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, ImagePlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Field, fieldBase } from "@/components/enquiry/EnquiryForm";
 import { cities, defaultCity } from "@/content/cities";
 import { slugify } from "@/lib/farms/schema";
 import { listingPhoto } from "@/lib/listings/photos";
-import { LISTING_STATUSES, type ListingData } from "@/lib/listings/schema";
+import { LISTING_STATUSES, MAX_GALLERY_PHOTOS, type ListingData } from "@/lib/listings/schema";
 import { uploadPhoto } from "./photo-upload";
 import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
@@ -31,6 +31,8 @@ const blank = (): ListingData => ({
   overnight: null,
   events: null,
   photo: null,
+  gallery: [],
+  price: "",
   status: "unclaimed",
   published: true,
   partnerSlug: "",
@@ -141,7 +143,7 @@ export function DirectoryAdmin() {
                       void _o;
                       void _x;
                       void _u;
-                      setEdit({ l, prev: r.slug });
+                      setEdit({ l: { ...l, gallery: l.gallery ?? [], price: l.price ?? "" }, prev: r.slug });
                     }}>
                     <Pencil /> Edit
                   </Button>
@@ -241,7 +243,11 @@ function Editor({ initial, prev, busy, onCancel, onSave }: { initial: ListingDat
       <Field label="Facts (one per line, as listed publicly)" id="d-facts" className="md:col-span-2">
         <textarea id="d-facts" rows={3} className={cn(fieldBase, "min-h-24 py-3")} value={l.facts.join("\n")} onChange={(e) => set({ facts: lines(e.target.value).slice(0, 8) })} />
       </Field>
+      <Field label="Price (as shared by the owner, optional)" id="d-price" hint="Leave empty if the owner hasn't shared a price." className="md:col-span-2">
+        <input id="d-price" className={fieldBase} value={l.price ?? ""} maxLength={160} placeholder="e.g. ₹12,000 for the complete place, for 24 hours" onChange={(e) => set({ price: e.target.value })} />
+      </Field>
       <PhotoField l={l} onChange={(photo) => set({ photo })} />
+      <GalleryField l={l} onChange={(gallery) => set({ gallery })} />
       <Field label="Status" id="d-status">
         <select id="d-status" className={fieldBase} value={l.status} onChange={(e) => set({ status: e.target.value as ListingData["status"] })}>
           {LISTING_STATUSES.map((s) => (
@@ -332,6 +338,118 @@ function PhotoField({ l, onChange }: { l: ListingData; onChange: (photo: Listing
           {err && <p className="text-terra">{err}</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+function GalleryField({ l, onChange }: { l: ListingData; onChange: (gallery: ListingData["gallery"]) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [err, setErr] = useState("");
+  const gallery = l.gallery ?? [];
+
+  const update = (i: number, patch: Partial<ListingData["gallery"][number]>) => onChange(gallery.map((g, n) => (n === i ? { ...g, ...patch } : g)));
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= gallery.length) return;
+    const next = [...gallery];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+
+  const add = async (files: File[]) => {
+    const room = MAX_GALLERY_PHOTOS - gallery.length;
+    if (room <= 0) {
+      setErr("Up to " + MAX_GALLERY_PHOTOS + " gallery photos. Remove one to add another.");
+      return;
+    }
+    const todo = files.slice(0, room);
+    setBusy(true);
+    setErr("");
+    const added: ListingData["gallery"] = [];
+    const failed: string[] = [];
+    for (const [n, f] of todo.entries()) {
+      setProgress("Uploading " + (n + 1) + " of " + todo.length + "…");
+      try {
+        added.push({ src: await uploadPhoto(f), alt: "" });
+      } catch (x) {
+        failed.push(f.name + ": " + (x instanceof Error ? x.message : "Upload failed"));
+      }
+    }
+    if (added.length) onChange([...gallery, ...added]);
+    const skipped = files.length - todo.length;
+    setErr([failed.length ? "Couldn't upload " + failed.join("; ") : "", skipped > 0 ? skipped + " photo" + (skipped === 1 ? "" : "s") + " skipped: up to " + MAX_GALLERY_PHOTOS + " gallery photos." : ""].filter(Boolean).join(" "));
+    setProgress("");
+    setBusy(false);
+  };
+
+  return (
+    <div className="flex flex-col gap-3 md:col-span-2">
+      <p className="eyebrow text-muted">
+        More photos (gallery) · {gallery.length} of {MAX_GALLERY_PHOTOS}
+      </p>
+      <p className="max-w-[70ch] text-sm text-muted">
+        Shown below the details on the listing page, in this order. Only the farm&apos;s own photos, shared by the owner or taken on our visit. Add a short description of each photo for people who can&apos;t see it.
+      </p>
+      {gallery.length > 0 && (
+        <ol className="grid gap-3 sm:grid-cols-2">
+          {gallery.map((g, i) => (
+            <li key={g.src + "-" + i} className="flex gap-3 rounded-2xl border border-line p-3">
+              <div className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-xl bg-line">
+                <Image src={g.src} alt="" fill sizes="5rem" className="object-cover" />
+                <span className="absolute left-1 top-1 rounded-full bg-ink/70 px-1.5 text-[0.7rem] text-cream">{i + 1}</span>
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <label className="text-xs text-muted" htmlFor={"d-gal-alt-" + i}>
+                  Description (alt text)
+                </label>
+                <input
+                  id={"d-gal-alt-" + i}
+                  className={cn(fieldBase, "min-h-10 text-sm")}
+                  value={g.alt}
+                  maxLength={200}
+                  placeholder={"e.g. Living room at " + (l.name || "the farmhouse")}
+                  onChange={(e) => update(i, { alt: e.target.value })}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  <Button type="button" size="sm" variant="outline" className="text-ink" disabled={i === 0 || busy} onClick={() => move(i, -1)} aria-label={"Move photo " + (i + 1) + " earlier"}>
+                    <ArrowLeft />
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" className="text-ink" disabled={i === gallery.length - 1 || busy} onClick={() => move(i, 1)} aria-label={"Move photo " + (i + 1) + " later"}>
+                    <ArrowRight />
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" className="text-terra" disabled={busy} onClick={() => onChange(gallery.filter((_, n) => n !== i))} aria-label={"Remove photo " + (i + 1)}>
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <label className={cn("inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-4 font-medium hover:border-sage", (busy || gallery.length >= MAX_GALLERY_PHOTOS) && "pointer-events-none opacity-60")}>
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" strokeWidth={1.5} />}
+          {busy ? progress || "Uploading…" : "Add photos"}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            disabled={busy || gallery.length >= MAX_GALLERY_PHOTOS}
+            onChange={async (e) => {
+              const files = Array.from(e.target.files ?? []);
+              e.target.value = "";
+              if (files.length) await add(files);
+            }}
+          />
+        </label>
+      </div>
+      {err && (
+        <p role="alert" className="text-terra">
+          {err}
+        </p>
+      )}
     </div>
   );
 }
