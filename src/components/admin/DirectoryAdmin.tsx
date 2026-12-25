@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, ImagePlus, Loader2, Pencil, Plus, Trash2, Video } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { slugify } from "@/lib/farms/schema";
 import { listingPhoto } from "@/lib/listings/photos";
 import { LISTING_STATUSES, MAX_GALLERY_PHOTOS, type ListingData } from "@/lib/listings/schema";
 import { uploadPhoto } from "./photo-upload";
+import { uploadVideo } from "./video-upload";
 import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
 import { adminFetch, useAdminData } from "./useAdmin";
@@ -33,6 +34,7 @@ const blank = (): ListingData => ({
   photo: null,
   gallery: [],
   price: "",
+  video: null,
   status: "unclaimed",
   published: true,
   partnerSlug: "",
@@ -143,7 +145,7 @@ export function DirectoryAdmin() {
                       void _o;
                       void _x;
                       void _u;
-                      setEdit({ l: { ...l, gallery: l.gallery ?? [], price: l.price ?? "" }, prev: r.slug });
+                      setEdit({ l: { ...l, gallery: l.gallery ?? [], price: l.price ?? "", video: l.video ?? null }, prev: r.slug });
                     }}>
                     <Pencil /> Edit
                   </Button>
@@ -248,6 +250,7 @@ function Editor({ initial, prev, busy, onCancel, onSave }: { initial: ListingDat
       </Field>
       <PhotoField l={l} onChange={(photo) => set({ photo })} />
       <GalleryField l={l} onChange={(gallery) => set({ gallery })} />
+      <VideoField l={l} onChange={(video) => set({ video })} />
       <Field label="Status" id="d-status">
         <select id="d-status" className={fieldBase} value={l.status} onChange={(e) => set({ status: e.target.value as ListingData["status"] })}>
           {LISTING_STATUSES.map((s) => (
@@ -453,3 +456,104 @@ function GalleryField({ l, onChange }: { l: ListingData; onChange: (gallery: Lis
     </div>
   );
 }
+
+function VideoField({ l, onChange }: { l: ListingData; onChange: (video: ListingData["video"]) => void }) {
+  const [busy, setBusy] = useState("");
+  const [err, setErr] = useState("");
+  const video = l.video ?? null;
+
+  const pickVideo = async (f: File) => {
+    setBusy("video");
+    setErr("");
+    try {
+      const src = await uploadVideo(f);
+      onChange({ src, poster: video?.poster ?? "", alt: video?.alt ?? "" });
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : "Upload failed");
+    } finally {
+      setBusy("");
+    }
+  };
+  const pickPoster = async (f: File) => {
+    if (!video) return;
+    setBusy("poster");
+    setErr("");
+    try {
+      onChange({ ...video, poster: await uploadPhoto(f) });
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : "Upload failed");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const fileLabel = (text: string, busyText: string, accept: string, icon: React.ReactNode, onFile: (f: File) => Promise<void>, disabled = false) => (
+    <label className={cn("inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-4 font-medium hover:border-sage", (busy || disabled) && "pointer-events-none opacity-60")}>
+      {busy ? <Loader2 className="size-4 animate-spin" /> : icon}
+      {busy ? busyText : text}
+      <input
+        type="file"
+        accept={accept}
+        className="sr-only"
+        disabled={Boolean(busy) || disabled}
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) await onFile(f);
+        }}
+      />
+    </label>
+  );
+
+  return (
+    <div className="flex flex-col gap-3 md:col-span-2">
+      <p className="eyebrow text-muted">Video (optional)</p>
+      <p className="max-w-[70ch] text-sm text-muted">
+        Shown first in the &quot;Photos and video&quot; block on the listing page. MP4 or WebM, up to 4 MB. It also needs a poster photo, the still shown before it plays.
+      </p>
+      {video && (
+        <div className="flex flex-wrap gap-4 rounded-2xl border border-line p-3">
+          <div className="flex flex-col gap-2">
+            <span className="text-xs text-muted">Video</span>
+            <video src={video.src} poster={video.poster || undefined} controls playsInline preload="metadata" className="aspect-[3/4] w-32 rounded-xl bg-night object-contain" aria-label="Current video" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-xs text-muted">Poster</span>
+            <div className="relative aspect-[3/4] w-32 overflow-hidden rounded-xl bg-line">
+              {video.poster ? <Image src={video.poster} alt="" fill sizes="8rem" className="object-cover" /> : <span className="flex h-full items-center justify-center p-2 text-center text-xs text-muted">No poster yet</span>}
+            </div>
+          </div>
+          <div className="flex min-w-[16rem] flex-1 flex-col gap-2">
+            <label className="text-xs text-muted" htmlFor="d-video-alt">
+              Description (for people who can&apos;t see it)
+            </label>
+            <input
+              id="d-video-alt"
+              className={cn(fieldBase, "min-h-10 text-sm")}
+              value={video.alt}
+              maxLength={200}
+              placeholder={"e.g. Terrace and garden at " + (l.name || "the farmhouse")}
+              onChange={(e) => onChange({ ...video, alt: e.target.value })}
+            />
+            {!video.poster && <p className="text-sm text-terra">Add a poster photo, otherwise the video won&apos;t be shown.</p>}
+          </div>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {fileLabel(video ? "Replace video" : "Add video", busy === "video" ? "Uploading video…" : "Uploading…", "video/mp4,video/webm,.mp4,.webm", <Video className="size-4" strokeWidth={1.5} />, pickVideo)}
+        {video && fileLabel(video.poster ? "Replace poster" : "Add poster", busy === "poster" ? "Uploading poster…" : "Uploading…", "image/*", <ImagePlus className="size-4" strokeWidth={1.5} />, pickPoster)}
+        {video && (
+          <Button type="button" size="sm" variant="outline" className="text-terra" disabled={Boolean(busy)} onClick={() => onChange(null)}>
+            <Trash2 /> Remove video
+          </Button>
+        )}
+      </div>
+      {err && (
+        <p role="alert" className="text-terra">
+          {err}
+        </p>
+      )}
+    </div>
+  );
+}
+

@@ -128,7 +128,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
           </section>
         </div>
 
-        <ListingGallery name={l.name} photos={gallery} />
+        <ListingGallery name={l.name} photos={gallery} video={l.video ?? null} />
 
         {nearby.length > 0 && (
           <section data-daylight="0.55" aria-labelledby="nearby" className="mt-16">
