@@ -290,7 +290,8 @@ export function navItems() {
   // pre-launch: "Farmhouses" opens the directory; the walk-through becomes the owners' pitch
   return [
     { label: "Farmhouses", href: "/farmhouses" },
-    ...site.nav.filter((n) => n.href !== "/#gallery").map((n) => (n.href === "/#farmhouses" ? { label: "For owners", href: n.href } : n)),
+    // owners get their own "Own a farmhouse?" button in the header instead of a menu link
+    ...site.nav.filter((n) => n.href !== "/#gallery" && n.href !== "/#farmhouses"),
   ];
 }
 
