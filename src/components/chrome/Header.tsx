@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { navItems, site } from "@/content/site";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,8 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const phase = usePhase();
   const night = phase === "dusk" || phase === "night";
+  // At the top of the homepage the clear header sits on the darkened hero photo, so it needs light text.
+  const overHero = usePathname() === "/" && !scrolled;
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 80);
@@ -24,12 +27,13 @@ export function Header() {
 
   return (
     <header
+      data-scrolled={scrolled}
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter,color] duration-[var(--dur-ui)] ease-[var(--ease-out)]",
         scrolled
           ? "border-b border-line bg-cream/70 backdrop-blur-[14px] backdrop-saturate-150"
           : "border-b border-transparent bg-transparent",
-        night && "theme-night",
+        (night || overHero) && "theme-night",
         scrolled && night && "bg-night/70",
       )}
     >
