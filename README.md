@@ -1,5 +1,7 @@
 # Farmhouze
 
+[![CI](https://github.com/Karma-tic/farmhouz/actions/workflows/ci.yml/badge.svg)](https://github.com/Karma-tic/farmhouz/actions/workflows/ci.yml)
+
 A group planning a stay near Bhopal needs to know whether a property is available, what it will cost and when the booking is confirmed. Farmhouze gives guests one link to track the request from the initial enquiry to the booking pass.
 
 [Visit Farmhouze](https://farmhouze.in/) · [Booking workflow](#how-a-booking-works) · [Local setup](#run-locally)
@@ -15,6 +17,17 @@ The guest and the operator have different views of the same request. The operato
 Next.js and React power both views. PostgreSQL stores the booking state, Zod validates requests and Resend handles email notifications. The visual layer uses Tailwind CSS, GSAP, Lenis, Motion and React Three Fiber.
 
 ## How a booking works
+
+```mermaid
+flowchart LR
+    A["Guest (/booking/code)"] -->|1. Request stay| B["Next.js App + Zod"]
+    B --> C[("Neon PostgreSQL")]
+    C --> D["Admin (/admin)"]
+    D -->|2. Check dates| E["Owner (WhatsApp)"]
+    D -->|3a. Send quote & 24h hold| A
+    A -->|4. Pay 30% UPI & submit UTR| D
+    D -->|5. Verify & confirm| F["Booking Pass + Locked Dates"]
+```
 
 | Step | Guest sees (`/booking/<code>`) | You do (`/admin`) |
 |---|---|---|
