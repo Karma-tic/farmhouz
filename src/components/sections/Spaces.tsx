@@ -46,8 +46,6 @@ export function Spaces({
   title,
   intro,
   action,
-  daylight = "0.34",
-  night = false,
 }: {
   farm?: Farmhouse;
   items?: WalkItem[];
@@ -56,10 +54,6 @@ export function Spaces({
   title?: React.ReactNode;
   intro?: string;
   action?: React.ReactNode;
-  /** where this section sits in the day (0–1); the homepage owners' pitch sets its own */
-  daylight?: string;
-  /** light text for a night sky, when the section sits at the end of the day */
-  night?: boolean;
 }) {
   const spaces: WalkItem[] = items ?? farm?.spaces ?? [];
   const pinRef = useRef<HTMLDivElement>(null);
@@ -87,7 +81,7 @@ export function Spaces({
   );
 
   return (
-    <section id={id} data-daylight={daylight} aria-labelledby={`${id}-title`} className={night ? "theme-night relative" : "relative"}>
+    <section id={id} data-daylight="0.34" aria-labelledby={`${id}-title`} className="relative">
       <div className="container-x flex flex-col justify-between gap-8 pb-12 pt-8 md:flex-row md:items-end md:pb-16">
         <SectionHeading
           id={`${id}-title`}

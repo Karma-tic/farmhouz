@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import { clockAt } from "@/lib/motion/daylight";
 import { useDaylightListener } from "@/lib/motion/useDaylight";
 
@@ -28,44 +28,12 @@ export function SunClock() {
     rootRef.current?.classList.toggle("theme-night", night);
   }, []);
   useDaylightListener(onDaylight);
-  const [overCards, setOverCards] = useState(false);
-
-  // The homepage now shows farmhouse cards on the first screen; keep the clock off them.
-  useEffect(() => {
-    const clock = rootRef.current;
-    const cards = window.location.pathname === "/" ? document.querySelector("#directory .grid") : null;
-    if (!clock || !cards) {
-      setOverCards(false);
-      return;
-    }
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const c = clock.getBoundingClientRect();
-      const g = cards.getBoundingClientRect();
-      // the clock is hidden while it overlaps the cards, so measure where it sits even when hidden
-      const top = window.innerHeight - 16 - (c.height || 38);
-      const bottom = window.innerHeight - 16;
-      setOverCards(g.bottom > top - 8 && g.top < bottom + 8);
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(check);
-    };
-    check();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   return (
     <div
       ref={rootRef}
       aria-hidden="true"
-      className={`sun-clock pointer-events-none fixed bottom-4 left-4 z-40 hidden items-center gap-2 rounded-full border border-line bg-card/75 py-1.5 pl-2 pr-3.5 shadow-soft backdrop-blur-md transition-colors duration-500 md:flex ${overCards ? "md:hidden" : ""}`}
+      className="sun-clock pointer-events-none fixed bottom-4 left-4 z-40 hidden items-center gap-2 rounded-full border border-line bg-card/75 py-1.5 pl-2 pr-3.5 shadow-soft backdrop-blur-md transition-colors duration-500 md:flex"
     >
       <svg viewBox="0 0 64 34" className="h-6 w-11 text-muted">
         <path d="M6 30 A 26 22 0 0 1 58 30" fill="none" stroke="currentColor" strokeDasharray="2 3" strokeWidth="1" />

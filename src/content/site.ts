@@ -38,10 +38,10 @@ export const site = {
   launched: process.env.NEXT_PUBLIC_LAUNCHED === "true",
 
   prelaunch: {
+    heroLine: `${liveCityNames} · launching soon · every farmhouse visited before it's listed`,
     numbers: [
       { value: 6, suffix: "", label: "areas, from Kerwa to Raisen Road" },
-      // value comes from the number of published directory listings (see Numbers)
-      { value: 0, suffix: "", label: "farmhouses listed — availability checked with the owner" },
+      { value: 100, suffix: "%", label: "of farmhouses visited before they're listed" },
       { value: 2, suffix: " hrs", label: "to hear back on availability" },
       { value: 0, suffix: "", label: "booking fees for you" },
     ],
@@ -290,8 +290,7 @@ export function navItems() {
   // pre-launch: "Farmhouses" opens the directory; the walk-through becomes the owners' pitch
   return [
     { label: "Farmhouses", href: "/farmhouses" },
-    // owners get their own "Own a farmhouse?" button in the header instead of a menu link
-    ...site.nav.filter((n) => n.href !== "/#gallery" && n.href !== "/#farmhouses"),
+    ...site.nav.filter((n) => n.href !== "/#gallery").map((n) => (n.href === "/#farmhouses" ? { label: "For owners", href: n.href } : n)),
   ];
 }
 
