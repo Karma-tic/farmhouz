@@ -32,11 +32,11 @@ export function GuideBooking({ farms, occasion, title, city = defaultCity }: { f
     <section data-daylight="0.62" aria-labelledby="g-early" className="mb-16 overflow-hidden rounded-[28px] border border-line bg-card shadow-lift">
       <div className="grid lg:grid-cols-[1.3fr_1fr]">
         <div className="p-6 md:p-10">
-          <p className="eyebrow mb-2 text-sage">Launching soon in {getCity(city)?.name}</p>
+          <p className="eyebrow mb-2 text-sage">Availability in {getCity(city)?.name}</p>
           <h2 id="g-early" className="display display-md mb-3">
-            Get first pick of dates
+            Find your farmhouse
           </h2>
-          <p className="mb-8 max-w-[52ch] text-muted">We&apos;re visiting and signing farmhouses now. Tell us what you&apos;re planning and we&apos;ll WhatsApp you the day bookings open.</p>
+          <p className="mb-8 max-w-[52ch] text-muted">Tell us what you&apos;re planning. We&apos;ll check with the owners and reply on WhatsApp with availability and price.</p>
           <WaitlistForm defaultOccasion={occasion} compact />
         </div>
         <aside className="flex flex-col justify-center gap-4 border-t border-line bg-cream/60 p-6 md:p-10 lg:border-l lg:border-t-0">

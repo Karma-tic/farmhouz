@@ -4,7 +4,7 @@ A group planning a stay near Bhopal needs to know whether a property is availabl
 
 [Visit Farmhouze](https://farmhouze.in/) · [Booking workflow](#how-a-booking-works) · [Local setup](#run-locally)
 
-**Early access** · The live site collects guest waitlist entries and owner applications. The workflow below describes the booking system for listed properties.
+**Enquiries** · The live site collects guest enquiries (availability and price requests) and owner applications. The workflow below describes the booking system for listed properties.
 
 ![Farmhouze website for farmhouse stays and celebrations near Bhopal](docs/previews/farmhouze.webp)
 
@@ -27,11 +27,11 @@ Next.js and React power both views. PostgreSQL stores the booking state, Zod val
 
 A lapsed hold shows as **expired**; the guest can tap "Check again". Exact addresses and owner numbers never reach the browser until a booking is confirmed (they live in `src/content/owners.server.ts`).
 
-## Early access configuration
+## Booking-calendar switch
 
-Until real farmhouses are listed, the site runs in **pre-launch mode**: sample farmhouses are hidden, the homepage walk-through pitches to farmhouse owners, and every "book" button collects a **guest waitlist** instead (see `/admin/waitlist`). Owner applications land in `/admin/leads`.
+The public site reads as open for guests: every button says "Check availability" and the enquiry form asks guests what they're planning. While `NEXT_PUBLIC_LAUNCHED` is unset, the farmhouse pages built from the `farms` table stay hidden (they redirect home), the homepage walk-through pitches to farmhouse owners, and the enquiry form saves to the same table as before, shown under **Enquiries** in `/admin/waitlist`. The 19 real places guests browse are the directory listings at `/farmhouses`. Owner applications land in `/admin/leads`.
 
-**To launch:** list real farmhouses, then set `NEXT_PUBLIC_LAUNCHED=true` in Vercel → Settings → Environment Variables and redeploy.
+**To switch on the booking calendar and `/bhopal` farmhouse pages:** add the real farmhouses to `/admin/farms` (and unpublish any test farmhouse first), then set `NEXT_PUBLIC_LAUNCHED=true` in Vercel → Settings → Environment Variables and redeploy. Check the homepage afterwards: this switch also changes the hero buttons, navigation, numbers and the booking section.
 
 ## Setup (one time)
 

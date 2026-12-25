@@ -12,7 +12,7 @@ import { adminFetch, useAdminData } from "./useAdmin";
 type Person = { id: string; createdAt: string; name: string; phone: string; occasion: string | null; when: string | null; guests: number | null; notes: string | null; source: string | null; ref: string | null; listing: string | null; listingName: string | null; city: string | null; status: string };
 const STATUSES = ["new", "contacted", "booked", "not-interested"];
 
-/** Pre-launch guest waitlist: people to WhatsApp the day bookings open. */
+/** Guest enquiries: people to WhatsApp with availability and price. */
 export function WaitlistAdmin() {
   const { data, setData, needsLogin, reload, error } = useAdminData<{ people: Person[] }>("/api/admin/waitlist", 60_000);
   const setStatus = async (id: string, status: string) => {
@@ -22,9 +22,9 @@ export function WaitlistAdmin() {
   const fresh = data?.people.filter((p) => p.status === "new").length ?? 0;
   return (
     <AdminShell needsLogin={needsLogin} onLogin={reload}>
-      <h1 className="display display-md mb-2">Guest waitlist</h1>
+      <h1 className="display display-md mb-2">Guest enquiries</h1>
       <p className="mb-6 text-muted">
-        People who asked to hear first when bookings open, or asked us to check a date at a directory farmhouse{data ? ` · ${data.people.length} total, ${fresh} not contacted yet` : ""}.
+        People who sent an enquiry, or asked us to check a date at a directory farmhouse{data ? ` · ${data.people.length} total, ${fresh} not contacted yet` : ""}.
       </p>
       {error && <p className="text-terra">{error}</p>}
       {!data ? (
@@ -65,7 +65,7 @@ export function WaitlistAdmin() {
               {p.notes && <p className="mb-3 text-sm text-muted">{p.notes}</p>}
               {(p.source || p.ref) && <p className="eyebrow mb-3 text-sage">Heard via {[p.source, p.ref && `link: ${p.ref}`].filter(Boolean).join(" · ")}</p>}
               <Button asChild size="sm" variant="sage">
-                <a href={`https://wa.me/${waNumber(p.phone)}?text=${encodeURIComponent(`Hi ${p.name}, this is Farmhouze! You asked to hear first when farmhouse bookings open in Bhopal — `)}`} target="_blank" rel="noopener noreferrer">
+                <a href={`https://wa.me/${waNumber(p.phone)}?text=${encodeURIComponent(`Hi ${p.name}, this is Farmhouze! You sent us an enquiry about a farmhouse in Bhopal — `)}`} target="_blank" rel="noopener noreferrer">
                   <MessageCircle /> WhatsApp
                 </a>
               </Button>

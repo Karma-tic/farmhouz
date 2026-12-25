@@ -65,7 +65,7 @@ export function Header() {
           )}
           <Button asChild size="sm" className="px-5">
             <Link href="/#book" onClick={(e) => handleHashLink(e, "/#book")} data-cursor="Book">
-              {site.launched ? "Book" : "Early access"}
+              {site.launched ? "Book" : "Check availability"}
             </Link>
           </Button>
           <MobileMenu />

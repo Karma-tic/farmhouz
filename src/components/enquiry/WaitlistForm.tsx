@@ -36,12 +36,12 @@ export function WaitlistForm({ defaultOccasion, compact }: { defaultOccasion?: s
         <span className="grid size-14 place-items-center rounded-full bg-sage text-cream">
           <Check className="size-7" strokeWidth={1.5} aria-hidden="true" />
         </span>
-        <p className="display display-md">You&apos;re on the list, {done}.</p>
+        <p className="display display-md">Got it, {done}.</p>
         <p className="max-w-[44ch] text-muted">
-          We&apos;ll WhatsApp you as soon as bookings open — before we announce it anywhere else. Planning something soon? Message us and we&apos;ll try to help right away.
+          We&apos;ll reply on WhatsApp with availability and price. Want to add anything? Message us there.
         </p>
         <Button asChild variant="outline" className="text-ink">
-          <a href={whatsappLink("Hi Farmhouze! I just joined the waitlist. I'm planning: ")} target="_blank" rel="noopener noreferrer">
+          <a href={whatsappLink("Hi Farmhouze! I just sent an enquiry. I'm planning: ")} target="_blank" rel="noopener noreferrer">
             <MessageCircle /> WhatsApp us
           </a>
         </Button>
@@ -113,9 +113,9 @@ export function WaitlistForm({ defaultOccasion, compact }: { defaultOccasion?: s
         </p>
       )}
       <Button type="submit" size="lg" className="col-span-2 sm:col-span-1" disabled={isSubmitting}>
-        {isSubmitting && <Loader2 className="animate-spin" />} Get early access
+        {isSubmitting && <Loader2 className="animate-spin" />} Check availability
       </Button>
-      <p className="col-span-2 self-center text-sm text-muted sm:col-span-1">Free. We only message you about bookings opening.</p>
+      <p className="col-span-2 self-center text-sm text-muted sm:col-span-1">Free. We&apos;ll reply on WhatsApp with availability and price.</p>
     </form>
   );
 }

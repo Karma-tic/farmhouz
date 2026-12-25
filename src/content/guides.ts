@@ -303,7 +303,7 @@ const occasionGuidesFor = (c: City): Guide[] => [
     localPhrase: `New Year party farmhouse ${c.name}`,
     intro: [
       `New Year's Eve is one of the busiest nights of the year at farmhouses around ${c.name} — a bonfire, your own music, your own people, and no club queues. It is also one of the first dates to go.`,
-      "Join the early-access list or send a request now with your group size; we'll check with owners well before the rush.",
+      "Send a request now with your group size; we'll check with owners well before the rush.",
     ],
     checklistTitle: "Plan New Year's Eve properly",
     checklist: ["Overnight stay so nobody drives after midnight", "Bonfire and warm seating for a December night", "Music rules — indoor music after 10 PM depends on the farmhouse", "Food and a cook, or your caterer", "Number of beds for everyone staying"],

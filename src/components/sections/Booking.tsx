@@ -60,13 +60,13 @@ function EarlyAccess() {
         <div className="mb-10">
           <SectionHeading
             id="book-title"
-            eyebrow="Early access · 07:00 PM"
+            eyebrow="Availability · 07:00 PM"
             title={
               <>
-                Be first to <span className="italic-soft text-terra">book</span>.
+                Find your <span className="italic-soft text-terra">farmhouse</span>.
               </>
             }
-            intro={`We're visiting and signing ${liveCityNames}'s best farmhouses right now. Tell us what you're planning — you'll hear from us on WhatsApp the day bookings open, with first pick of dates.`}
+            intro={`Tell us what you're planning. We'll check with the farmhouse owners around ${liveCityNames} and reply on WhatsApp with availability and price.`}
           />
         </div>
         <Reveal className="grid overflow-hidden rounded-[28px] border border-line bg-card shadow-lift lg:grid-cols-[1.4fr_1fr]">
@@ -74,7 +74,7 @@ function EarlyAccess() {
             <WaitlistForm />
           </div>
           <aside className="flex flex-col gap-6 border-t border-line bg-cream/60 p-6 md:p-10 lg:border-l lg:border-t-0">
-            <p className="eyebrow text-sage">How booking will work</p>
+            <p className="eyebrow text-sage">How booking works</p>
             <ol className="flex flex-col gap-5">
               {site.steps.map((s, i) => (
                 <li key={s.id} className="flex gap-4">
