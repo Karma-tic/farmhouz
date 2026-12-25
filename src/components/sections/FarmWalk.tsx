@@ -53,7 +53,9 @@ function OwnersWalk() {
     <Spaces
       id="farmhouses"
       items={items}
-      eyebrow="For farmhouse owners · 10:00 AM"
+      eyebrow="For farmhouse owners · 11:45 PM"
+      daylight="1"
+      night
       title={
         <>
           Own a farmhouse? <span className="italic-soft text-terra">Let it earn.</span>

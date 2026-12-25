@@ -58,6 +58,11 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {!site.launched && (
+            <Button asChild size="sm" variant="outline" className="hidden px-5 text-ink md:inline-flex">
+              <Link href="/list-your-farmhouse">Own a farmhouse?</Link>
+            </Button>
+          )}
           <Button asChild size="sm" className="px-5">
             <Link href="/#book" onClick={(e) => handleHashLink(e, "/#book")} data-cursor="Book">
               {site.launched ? "Book" : "Early access"}
