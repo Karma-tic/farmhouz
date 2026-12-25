@@ -171,7 +171,9 @@ canvas {
   --sage: #4a5a3c;
   color: var(--ink);
 }
-.theme-night {
+.theme-night,
+/* at the top of the homepage the clear header sits on the darkened hero photo */
+body:has(main > #top) header[data-scrolled="false"] {
   --ink: var(--moon);
   --muted: var(--night-muted);
   --line: var(--night-line);
