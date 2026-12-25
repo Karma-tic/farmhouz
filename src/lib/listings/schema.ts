@@ -21,6 +21,15 @@ export const listingPhotoSchema = z.object({
   alt: z.string().trim().max(200).default(""),
 });
 
+/** A short video of the farmhouse, shown first in the "Photos and video" block, with a poster frame. */
+export const listingVideoSchema = z.object({
+  src: photoSrc,
+  /** the still shown before the video plays; without one the video isn't shown on the site */
+  poster: photoSrc.or(z.literal("")).default(""),
+  /** short description of what the video shows, e.g. "Walk from the terrace to the garden" */
+  alt: z.string().trim().max(200).default(""),
+});
+
 /** Most photos a listing's gallery can hold (besides the cover). */
 export const MAX_GALLERY_PHOTOS = 20;
 
@@ -62,6 +71,8 @@ export const listingSchema = z.object({
   gallery: z.array(listingPhotoSchema).max(MAX_GALLERY_PHOTOS, "Up to " + String(MAX_GALLERY_PHOTOS) + " gallery photos").default([]),
   /** the owner's price in their own words, e.g. "₹12,000 for the complete place, for 24 hours"; empty if not shared */
   price: optionalText(160).default(""),
+  /** optional video shared by the owner; older rows have none */
+  video: listingVideoSchema.nullable().default(null),
   status: z.enum(LISTING_STATUSES).default("unclaimed"),
   published: z.boolean().default(true),
   partnerSlug: text(60).default(""),

@@ -33,6 +33,11 @@ const pub = (r: Row): Listing => {
     // older rows have no gallery or price
     gallery: Array.isArray(d.gallery) ? d.gallery.filter((g) => g && typeof g.src === "string" && g.src).map((g) => ({ src: g.src, alt: g.alt ?? "" })) : [],
     price: typeof d.price === "string" ? d.price : "",
+    // older rows have no video; a video needs both the file and a poster
+    video:
+      d.video && typeof d.video.src === "string" && d.video.src && typeof d.video.poster === "string" && d.video.poster
+        ? { src: d.video.src, poster: d.video.poster, alt: typeof d.video.alt === "string" ? d.video.alt : "" }
+        : null,
     status: (r.status as ListingStatus) ?? "unclaimed",
     partnerSlug: (r.partner_slug as string) ?? "",
   };
