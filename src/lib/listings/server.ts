@@ -30,6 +30,9 @@ const pub = (r: Row): Listing => {
     overnight: d.overnight ?? null,
     events: d.events ?? null,
     photo: d.photo ?? null,
+    // older rows have no gallery or price
+    gallery: Array.isArray(d.gallery) ? d.gallery.filter((g) => g && typeof g.src === "string" && g.src).map((g) => ({ src: g.src, alt: g.alt ?? "" })) : [],
+    price: typeof d.price === "string" ? d.price : "",
     status: (r.status as ListingStatus) ?? "unclaimed",
     partnerSlug: (r.partner_slug as string) ?? "",
   };

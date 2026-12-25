@@ -13,6 +13,17 @@ export type ListingStatus = (typeof LISTING_STATUSES)[number];
 const areaSlugs = cities.flatMap((c) => c.areas.map((a) => a.slug));
 const text = (max: number) => z.string().trim().max(max);
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
+const photoSrc = z.string().trim().max(600).refine((s) => s.startsWith("https://") || s.startsWith("/"), "Upload a photo");
+
+/** One photo of the farmhouse itself, shared by the owner or taken on our visit. */
+export const listingPhotoSchema = z.object({
+  src: photoSrc,
+  alt: z.string().trim().max(200).default(""),
+});
+
+/** Most photos a listing's gallery can hold (besides the cover). */
+export const MAX_GALLERY_PHOTOS = 20;
+
 const slug = z
   .string()
   .trim()
@@ -46,13 +57,11 @@ export const listingSchema = z.object({
   overnight: z.boolean().nullable().default(null),
   events: z.boolean().nullable().default(null),
   /** the owner's own photo (shared with permission, or taken on our visit); null shows a labelled representative photo */
-  photo: z
-    .object({
-      src: z.string().trim().max(600).refine((s) => s.startsWith("https://") || s.startsWith("/"), "Upload a photo"),
-      alt: z.string().trim().max(200).default(""),
-    })
-    .nullable()
-    .default(null),
+  photo: listingPhotoSchema.nullable().default(null),
+  /** more of the farm's own photos, shown under "What we know"; older rows have none */
+  gallery: z.array(listingPhotoSchema).max(MAX_GALLERY_PHOTOS, "Up to " + String(MAX_GALLERY_PHOTOS) + " gallery photos").default([]),
+  /** the owner's price in their own words, e.g. "₹12,000 for the complete place, for 24 hours"; empty if not shared */
+  price: optionalText(160).default(""),
   status: z.enum(LISTING_STATUSES).default("unclaimed"),
   published: z.boolean().default(true),
   partnerSlug: text(60).default(""),

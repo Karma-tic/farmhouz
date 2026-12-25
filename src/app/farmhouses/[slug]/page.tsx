@@ -10,6 +10,8 @@ import { Footer } from "@/components/sections/Footer";
 import { getArea, getCity, multiCity } from "@/content/cities";
 import { site } from "@/content/site";
 import { listingPhoto } from "@/lib/listings/photos";
+import { listingHasPrice, listingPriceLine, listingShareNote } from "@/lib/listings/details";
+import { ListingGallery } from "@/components/listings/ListingGallery";
 import { getListing, getListings } from "@/lib/listings/server";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
@@ -42,7 +44,9 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
   const city = getCity(l.city);
   const dirHref = multiCity ? `/${l.city}/farmhouses` : "/farmhouses";
   const nearby = (await getListings()).filter((o) => o.slug !== l.slug && o.area === l.area).slice(0, 3);
-  const facts = [yesNo(l.pool, "Swimming pool", "No pool listed"), yesNo(l.overnight, "Overnight stays", "Day use only"), l.events ? "Hosts parties and events" : null, l.guests, ...l.facts].filter(Boolean) as string[];
+  const priceLine = listingPriceLine(l);
+  const facts = [yesNo(l.pool, "Swimming pool", "No pool listed"), yesNo(l.overnight, "Overnight stays", "Day use only"), l.events ? "Hosts parties and events" : null, l.guests, ...l.facts, priceLine || null].filter(Boolean) as string[];
+  const gallery = l.gallery ?? [];
   const unclaimed = l.status !== "partnered";
   const photo = listingPhoto(l);
 
@@ -112,7 +116,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
                 Ask us — we&apos;ll find out from the owner.
               </p>
             )}
-            <p className="mt-5 text-sm text-muted">Prices and real photos come once the owner shares them with us. The exact location is shared after booking.</p>
+            <p className="mt-5 text-sm text-muted">{listingShareNote(!photo.representative || gallery.length > 0, listingHasPrice(l))}</p>
           </section>
 
           <section id="request" aria-labelledby="ask" className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-[28px] border border-line bg-card p-6 shadow-lift md:p-8">
@@ -123,6 +127,8 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
             <AvailabilityForm listing={l.slug} name={l.name} />
           </section>
         </div>
+
+        <ListingGallery name={l.name} photos={gallery} />
 
         {nearby.length > 0 && (
           <section data-daylight="0.55" aria-labelledby="nearby" className="mt-16">
@@ -137,6 +143,8 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
           </section>
         )}
 
+        {/* a partnered farmhouse has already joined, so it doesn't ask the owner to list it */}
+        {unclaimed && (
         <section data-daylight="0.62" aria-labelledby="owner" className="mt-16 rounded-[28px] border border-line p-6 md:p-10">
           <h2 id="owner" className="display display-md mb-2">
             Is this your farmhouse?
@@ -144,6 +152,7 @@ export default async function ListingPage({ params }: PageProps<"/farmhouses/[sl
           <p className="mb-6 max-w-[60ch] text-muted">List it with Farmhouze for free and we&apos;ll send you guests, correct something here, or ask us to remove this page. We remove pages within 24 hours of confirming you&apos;re the owner.</p>
           <OwnerRequestForm listing={l.slug} />
         </section>
+        )}
       </main>
       <Footer />
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: `Farmhouses around ${city?.name}`, path: dirHref }, { name: l.name, path: `/farmhouses/${l.slug}` }])} />
