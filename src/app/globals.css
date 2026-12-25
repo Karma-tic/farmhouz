@@ -129,6 +129,12 @@ canvas {
 .display-xl {
   font-size: clamp(3rem, 8vw, 8.5rem);
 }
+/* Shorter homepage hero: a smaller headline on desktop leaves room for the small line below the header */
+@media (min-width: 768px) {
+  .hero-title-short {
+    font-size: clamp(3.75rem, 5.4vw, 5.5rem);
+  }
+}
 .display-lg {
   font-size: clamp(2.5rem, 6vw, 5.75rem);
 }
@@ -165,7 +171,9 @@ canvas {
   --sage: #4a5a3c;
   color: var(--ink);
 }
-.theme-night {
+.theme-night,
+/* at the top of the homepage the clear header sits on the darkened hero photo */
+body:has(main > #top) header[data-scrolled="false"] {
   --ink: var(--moon);
   --muted: var(--night-muted);
   --line: var(--night-line);
@@ -244,6 +252,13 @@ canvas {
 }
 
 /* ------------------------------------------------------------ scrims */
+/* Hero (short, farmhouses right below): darker at the bottom for the headline, and under the header for the small line */
+.hero-scrim {
+  background: linear-gradient(180deg, rgb(20 19 15 / 0.62) 0%, rgb(20 19 15 / 0.58) 30%, rgb(20 19 15 / 0.6) 50%, rgb(20 19 15 / 0.72) 75%, rgb(20 19 15 / 0.82) 100%);
+}
+.hero-scrim-top {
+  background: linear-gradient(180deg, rgb(20 19 15 / 0.55) 0%, rgb(20 19 15 / 0.25) 60%, rgb(20 19 15 / 0) 100%);
+}
 .scrim-bottom {
   background: linear-gradient(180deg, rgb(20 19 15 / 0) 0%, rgb(20 19 15 / 0.42) 32%, rgb(20 19 15 / 0.66) 60%, rgb(20 19 15 / 0.82) 100%);
 }

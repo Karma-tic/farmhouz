@@ -6,6 +6,9 @@ import { site } from "@/content/site";
 import { usePrefersReducedMotion } from "@/lib/motion/useReducedMotion";
 import { defaultCity, getCity } from "@/content/cities";
 
+/** Label of the pre-launch figure whose value is the number of published directory listings. */
+const LISTED_LABEL = "farmhouses listed — availability checked with the owner";
+
 /** One odometer digit: a 0–9 strip that rolls into place with a motion blur. */
 function Digit({ d, go, delay }: { d: number; go: boolean; delay: number }) {
   return (
@@ -48,7 +51,7 @@ function BlurNumber({ value, suffix, go }: { value: number; suffix: string; go: 
   );
 }
 
-export function Numbers() {
+export function Numbers({ listedCount = 0 }: { listedCount?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const reduce = usePrefersReducedMotion();
@@ -80,7 +83,15 @@ export function Numbers() {
           <p className="eyebrow text-muted">Escape in numbers · 07:30 AM</p>
         </Reveal>
         <div ref={ref} className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line pt-10 lg:grid-cols-4">
-          {(site.launched ? site.numbers : site.prelaunch.numbers).map((n) => (
+          {(site.launched
+            ? site.numbers
+            : site.prelaunch.numbers.map((n) =>
+                // the listed-farmhouses count replaces the old "visited" figure; hidden if listings can't be loaded
+                n.label === LISTED_LABEL ? { ...n, value: listedCount } : n,
+              )
+          )
+            .filter((n) => site.launched || n.label !== LISTED_LABEL || listedCount > 0)
+            .map((n) => (
             <div key={n.label} className="flex flex-col gap-3">
               <BlurNumber value={n.value} suffix={n.suffix} go={go} />
               <p className="max-w-[22ch] text-muted">{n.label}</p>
