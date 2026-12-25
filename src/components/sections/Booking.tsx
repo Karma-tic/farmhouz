@@ -1,6 +1,8 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { LazyMount } from "@/components/ui/lazy-mount";
 import { Reveal, SectionHeading } from "@/components/ui/reveal";
 import { site } from "@/content/site";
@@ -86,6 +88,9 @@ function EarlyAccess() {
                 </li>
               ))}
             </ol>
+            <Link href="/list-your-farmhouse" className="link-draw mt-auto inline-flex min-h-11 items-center gap-2 font-medium text-sage">
+              Own a farmhouse? List it <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+            </Link>
           </aside>
         </Reveal>
       </div>
