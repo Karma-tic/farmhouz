@@ -68,6 +68,8 @@ export type GalleryPhoto = Media & {
   category: GalleryCategory;
   /** width / height, reserves space to avoid layout shift */
   ratio: number;
+  /** when set, this item is a video and src is its poster frame */
+  video?: string;
 };
 
 export type Faq = { group: string; q: string; a: string };
