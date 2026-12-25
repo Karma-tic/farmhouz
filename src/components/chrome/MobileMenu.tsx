@@ -84,6 +84,13 @@ export function MobileMenu() {
                     </ul>
                   </nav>
 
+                  {!site.launched && (
+                    <Button asChild size="lg" variant="outline" className="w-full">
+                      <Link href="/list-your-farmhouse" onClick={() => setOpen(false)}>
+                        Own a farmhouse?
+                      </Link>
+                    </Button>
+                  )}
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <Button asChild size="lg" className="flex-1">
                       <Link href="/#book" onClick={(e) => handleHashLink(e, "/#book", () => setOpen(false))}>

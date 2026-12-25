@@ -5,6 +5,7 @@ import { liveCityNames, multiCity } from "@/content/cities";
 import { getListings } from "@/lib/listings/server";
 import { cn } from "@/lib/utils";
 import { ListingCard } from "./ListingCard";
+import { listingPhoto } from "@/lib/listings/photos";
 
 /** A few directory farmhouses with a link to the full list. Renders nothing when there are none. */
 export async function DirectoryStrip({
@@ -16,6 +17,7 @@ export async function DirectoryStrip({
   daylight,
   className,
   id,
+  preferPartnered = false,
 }: {
   area?: string;
   /** only this city's farmhouses */
@@ -26,9 +28,14 @@ export async function DirectoryStrip({
   daylight?: string;
   className?: string;
   id?: string;
+  /** homepage: partnered farmhouses first, then those with their own photo, then the rest in their existing order */
+  preferPartnered?: boolean;
 }) {
   const all = await getListings();
-  const items = all.filter((l) => (!city || l.city === city) && (!area || l.area === area));
+  const filtered = all.filter((l) => (!city || l.city === city) && (!area || l.area === area));
+  // stable sort: ties keep the existing order
+  const rank = (l: (typeof filtered)[number]) => (l.status === "partnered" ? 0 : listingPhoto(l).representative ? 2 : 1);
+  const items = preferPartnered ? [...filtered].sort((a, b) => rank(a) - rank(b)) : filtered;
   if (!items.length) return null;
   return (
     <section id={id} data-daylight={daylight} aria-labelledby={`${id ?? "dir"}-title`} className={cn("mb-16", className)}>
