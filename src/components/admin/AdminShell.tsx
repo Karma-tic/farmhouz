@@ -14,7 +14,7 @@ const NAV = [
   { href: "/admin/directory", label: "Directory", icon: BookOpen },
   { href: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/admin/leads", label: "Owner leads", icon: Sprout },
-  { href: "/admin/waitlist", label: "Waitlist", icon: Users },
+  { href: "/admin/waitlist", label: "Enquiries", icon: Users },
 ];
 
 export function LoginCard({ onDone }: { onDone: () => void }) {

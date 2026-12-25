@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     if (!parsed.success) return bad("Please check the highlighted fields.", 422, { errors: parsed.error.flatten().fieldErrors });
     const data = parsed.data;
     if (data.company) return Response.json({ ok: true, code: null }); // honeypot
-    if (!site.launched) return bad("Bookings open soon — join the early-access list on the homepage, or WhatsApp us.", 403);
+    if (!site.launched) return bad("Please send your enquiry from the homepage, or WhatsApp us, and we'll reply with availability and price.", 403);
     const farm = await getFarm(data.farmSlug);
     if (!farm) return bad("That farmhouse isn't available for booking.", 404);
     if (data.from < todayIST()) return bad("Please pick a date from today onwards.", 422, { errors: { from: ["Pick a future date"] } });

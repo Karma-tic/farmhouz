@@ -38,7 +38,7 @@ export const site = {
   launched: process.env.NEXT_PUBLIC_LAUNCHED === "true",
 
   prelaunch: {
-    heroLine: `${liveCityNames} · launching soon · every farmhouse visited before it's listed`,
+    heroLine: `${liveCityNames} · every farmhouse visited before it's listed`,
     numbers: [
       { value: 6, suffix: "", label: "areas, from Kerwa to Raisen Road" },
       { value: 100, suffix: "%", label: "of farmhouses visited before they're listed" },
@@ -105,7 +105,7 @@ export const site = {
       bestFor: "Families and friends who want one slow day",
       timing: "9:00 AM – 6:00 PM",
       inclusions: ["Pool, lawn & orchard", "Indoor games", "Kitchen access"],
-      priceFrom: 3999, // starting price shown on the homepage; update once real farmhouse rates are in
+      priceFrom: 4599, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "day",
       pricing: "flat",
       image: photos.poolAerial,
@@ -116,7 +116,7 @@ export const site = {
       bestFor: "Couples and small groups escaping for a night",
       timing: "Check-in 12 PM · Check-out 11 AM",
       inclusions: ["4 bedrooms", "Bonfire night", "Breakfast on request"],
-      priceFrom: 5999, // starting price shown on the homepage; update once real farmhouse rates are in
+      priceFrom: 6899, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "night",
       pricing: "per-night",
       image: photos.stars,
@@ -127,7 +127,7 @@ export const site = {
       bestFor: "Two full nights to actually switch off",
       timing: "Friday or Saturday check-in · 2 nights",
       inclusions: ["Whole property", "Two bonfire nights", "Cook on request"],
-      priceFrom: 5499, // starting price shown on the homepage; update once real farmhouse rates are in
+      priceFrom: 6399, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "night",
       pricing: "per-night",
       image: photos.farmhousePalms,
@@ -138,7 +138,7 @@ export const site = {
       bestFor: "Birthdays, haldi & mehendi, small weddings",
       timing: "Day or overnight · up to 150 guests",
       inclusions: ["Lawn & party hall", "Decorator access", "Power backup"],
-      priceFrom: 11999, // starting price shown on the homepage; update once real farmhouse rates are in
+      priceFrom: 13799, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "event",
       pricing: "flat",
       image: photos.stringLights,
@@ -149,7 +149,7 @@ export const site = {
       bestFor: "Pre-wedding, fashion and brand shoots",
       timing: "Golden-hour slots available",
       inclusions: ["All locations", "Changing room", "Power points"],
-      priceFrom: 2499, // starting price shown on the homepage; update once real farmhouse rates are in
+      priceFrom: 2899, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "shoot",
       pricing: "flat",
       image: photos.couple,
@@ -160,7 +160,7 @@ export const site = {
       bestFor: "Teams who think better outdoors",
       timing: "Day or overnight · up to 60 people",
       inclusions: ["Wi-Fi & projector", "Lawn sessions", "Meals arranged"],
-      priceFrom: 7999, // starting price shown on the homepage; update once real farmhouse rates are in
+      priceFrom: 9199, // starting price shown on the homepage; update once real farmhouse rates are in
       priceUnit: "day",
       pricing: "flat",
       image: photos.team,

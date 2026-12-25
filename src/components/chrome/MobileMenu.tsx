@@ -94,7 +94,7 @@ export function MobileMenu() {
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <Button asChild size="lg" className="flex-1">
                       <Link href="/#book" onClick={(e) => handleHashLink(e, "/#book", () => setOpen(false))}>
-                        {site.launched ? "Check availability" : "Get early access"}
+                        Check availability
                       </Link>
                     </Button>
                     <Button asChild size="lg" variant="outline" className="flex-1">

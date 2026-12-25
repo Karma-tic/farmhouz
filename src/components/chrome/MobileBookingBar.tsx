@@ -49,7 +49,7 @@ export function MobileBookingBar() {
     <>
       <span className="text-sm">
         {!site.launched ? (
-          <>Launching soon in {liveCityNames}</>
+          <>Farmhouses around {liveCityNames}</>
         ) : farm ? (
           <>
             From <span className="font-mono font-medium tracking-wide">{formatPrice(price?.amount)}</span> / {price?.unit}
@@ -61,7 +61,7 @@ export function MobileBookingBar() {
         )}
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-wheat px-4 py-2 text-sm font-medium text-on-wheat">
-        {!site.launched ? "Early access" : farm ? "Request to book" : "Check dates"} <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+        {farm ? "Request to book" : "Check dates"} <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
       </span>
     </>
   );
